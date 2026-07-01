@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050508;
+  --s1:#0d0d14;--s2:#13131e;--s3:#1a1a28;--s4:#222233;
+  --b1:rgba(255,255,255,0.05);--b2:rgba(255,255,255,0.09);--b3:rgba(255,255,255,0.15);
+  --cyan:#22d3ee;--cyan2:#67e8f9;--cyan-dim:rgba(34,211,238,0.12);
+  --violet:#818cf8;--violet2:#a5b4fc;--violet-dim:rgba(129,140,248,0.12);
+  --emerald:#10b981;--emerald2:#34d399;
+  --amber:#f59e0b;--amber2:#fbbf24;
+  --rose:#f43f5e;--rose2:#fb7185;
+  --gold:#f59e0b;--silver:#94a3b8;--bronze:#cd7f32;
+  --text:#e8e8f0;--muted:#6b7280;--faint:#374151;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ── Background ── */
+.bg-noise{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-size:200px 200px;}
+.bg-orb1{position:fixed;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,0.055) 0%,transparent 65%);top:-300px;right:-200px;pointer-events:none;z-index:0;}
+.bg-orb2{position:fixed;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(129,140,248,0.045) 0%,transparent 65%);bottom:-200px;left:-150px;pointer-events:none;z-index:0;}
+.bg-orb3{position:fixed;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.03) 0%,transparent 65%);top:40%;left:40%;pointer-events:none;z-index:0;}
+
+.app{min-height:100vh;padding:2rem 1.5rem;position:relative;z-index:1;}
+.inner{max-width:1280px;margin:0 auto;}
+
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2.5rem;gap:1rem;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:16px;}
+.brand-logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0e7490,#1d4ed8);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 1px rgba(34,211,238,0.2),0 8px 24px rgba(34,211,238,0.1);position:relative;overflow:hidden;}
+.brand-logo::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(34,211,238,0.15),transparent);pointer-events:none;}
+.brand-logo svg{width:24px;height:24px;position:relative;z-index:1;}
+.brand-text{}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(135deg,#e8e8f0 30%,var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.brand-sub{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:1px;letter-spacing:0.03em;}
+.topbar-right{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* ── Buttons ── */
+.btn{font-family:var(--font);font-size:12px;font-weight:600;border-radius:9px;padding:7px 14px;cursor:pointer;transition:all 0.15s;border:1px solid var(--b2);background:var(--s2);color:var(--text);letter-spacing:0.01em;}
+.btn:hover{background:var(--s3);border-color:var(--b3);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.3);}
+.btn:active{transform:translateY(0);}
+.btn-cyan{background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.25);color:var(--cyan2);box-shadow:0 0 12px rgba(34,211,238,0.1);}
+.btn-cyan:hover{background:rgba(34,211,238,0.18);border-color:rgba(34,211,238,0.4);box-shadow:0 0 20px rgba(34,211,238,0.2);}
+.btn-sm{font-size:11px;padding:5px 11px;border-radius:7px;}
+.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+
+/* ── Stats Row ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:2rem;}
+.stat-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s;cursor:default;}
+.stat-card:hover{border-color:var(--b2);transform:translateY(-2px);}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);}
+.stat-icon{font-size:18px;margin-bottom:8px;display:block;}
+.stat-label{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.stat-val{font-size:28px;font-weight:800;line-height:1;letter-spacing:-1px;}
+.c-cyan{color:var(--cyan)!important;}
+.c-violet{color:var(--violet2)!important;}
+.c-emerald{color:var(--emerald2)!important;}
+.c-amber{color:var(--amber2)!important;}
+.c-rose{color:var(--rose2)!important;}
+.c-gold{color:var(--gold)!important;}
+.c-muted{color:var(--muted)!important;}
+
+/* ── Config Panel ── */
+.config-panel{background:var(--s1);border:1px solid var(--b2);border-radius:16px;padding:1.75rem;margin-bottom:1.75rem;animation:fadeSlide 0.2s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+@media(max-width:700px){.config-grid{grid-template-columns:1fr;}}
+.cfg-section-label{font-size:11px;font-weight:700;color:var(--cyan);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.cfg-section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(34,211,238,0.2),transparent);}
+.lbl{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;}
+.hint{font-size:10px;color:var(--faint);margin-bottom:7px;line-height:1.7;font-family:var(--mono);}
+.inp{width:100%;padding:9px 12px;font-size:12px;font-family:var(--mono);border:1px solid var(--b2);border-radius:9px;background:var(--s2);color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,0.08);}
+.inp::placeholder{color:var(--faint);}
+textarea.inp{min-height:140px;resize:vertical;line-height:1.8;}
+.err-msg{font-size:11px;color:var(--rose2);margin-top:6px;font-family:var(--mono);}
+.btn-row{display:flex;gap:8px;margin-top:1.25rem;flex-wrap:wrap;}
+.file-label{font-size:10px;font-family:var(--mono);color:var(--emerald2);margin-top:4px;display:none;}
+
+/* ── Podium ── */
+.podium-section{margin-bottom:2rem;}
+.podium-heading{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:1.25rem;display:flex;align-items:center;gap:10px;}
+.podium-heading::before{content:'';width:3px;height:12px;background:linear-gradient(var(--amber),var(--gold));border-radius:2px;}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;}
+.p-card{border-radius:18px;padding:1.75rem 1.5rem;text-align:center;position:relative;overflow:hidden;cursor:pointer;transition:transform 0.3s cubic-bezier(.22,1,.36,1);flex:1;max-width:300px;}
+.p-card:hover{transform:translateY(-6px);}
+.p-card::before{content:'';position:absolute;inset:0;pointer-events:none;}
+.p-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;}
+/* Gold */
+.p-gold{background:linear-gradient(160deg,#130f00,#0a0a12);border:1px solid rgba(245,158,11,0.28);box-shadow:0 0 60px rgba(245,158,11,0.08),inset 0 1px 0 rgba(245,158,11,0.1);min-height:230px;}
+.p-gold::before{background:radial-gradient(ellipse at 50% -10%,rgba(245,158,11,0.15),transparent 60%);}
+.p-gold::after{background:linear-gradient(90deg,transparent,rgba(245,158,11,0.2),transparent);}
+.p-gold-ring{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.12),transparent 65%);pointer-events:none;}
+/* Silver */
+.p-silver{background:linear-gradient(160deg,#0c0c14,#0a0a12);border:1px solid rgba(148,163,184,0.2);box-shadow:0 0 40px rgba(148,163,184,0.05),inset 0 1px 0 rgba(148,163,184,0.08);min-height:195px;}
+.p-silver::before{background:radial-gradient(ellipse at 50% -10%,rgba(148,163,184,0.1),transparent 60%);}
+.p-silver::after{background:linear-gradient(90deg,transparent,rgba(148,163,184,0.15),transparent);}
+/* Bronze */
+.p-bronze{background:linear-gradient(160deg,#0d0900,#0a0a12);border:1px solid rgba(205,127,50,0.2);box-shadow:0 0 40px rgba(205,127,50,0.05),inset 0 1px 0 rgba(205,127,50,0.08);min-height:185px;}
+.p-bronze::before{background:radial-gradient(ellipse at 50% -10%,rgba(205,127,50,0.1),transparent 60%);}
+.p-bronze::after{background:linear-gradient(90deg,transparent,rgba(205,127,50,0.15),transparent);}
+
+.p-medal{font-size:20px;margin-bottom:10px;position:relative;z-index:1;}
+.p-avatar{border-radius:50%;margin:0 auto 12px;display:block;position:relative;z-index:1;object-fit:cover;}
+.p-gold .p-avatar{width:80px;height:80px;border:2px solid rgba(245,158,11,0.4);box-shadow:0 0 20px rgba(245,158,11,0.2);}
+.p-silver .p-avatar,.p-bronze .p-avatar{width:64px;height:64px;border:2px solid rgba(255,255,255,0.08);}
+.p-name{font-size:13px;font-weight:700;margin-bottom:2px;position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-handle{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:12px;position:relative;z-index:1;}
+.p-score-lbl{font-size:9px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:3px;position:relative;z-index:1;}
+.p-score{font-size:30px;font-weight:900;line-height:1;position:relative;z-index:1;letter-spacing:-1px;}
+.p-gold .p-score{color:var(--gold);}
+.p-silver .p-score{color:#cbd5e1;}
+.p-bronze .p-score{color:#cd7f32;}
+.p-sub{font-size:10px;font-family:var(--mono);color:var(--faint);margin-top:5px;position:relative;z-index:1;line-height:1.6;}
+.p-loading-note{font-size:9px;font-family:var(--mono);color:var(--amber2);margin-top:6px;position:relative;z-index:1;}
+
+/* ── Filters Row ── */
+.controls-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:1rem;flex-wrap:wrap;}
+.filter-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.filter-lbl{font-size:10px;font-family:var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;}
+.f-btn{font-family:var(--mono);font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--b2);background:var(--s2);color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.f-btn:hover{color:var(--text);border-color:var(--b3);}
+.f-btn.active{background:var(--cyan-dim);border-color:rgba(34,211,238,0.3);color:var(--cyan2);}
+.date-in{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:7px;border:1px solid var(--b2);background:var(--s2);color:var(--text);outline:none;}
+.date-in:focus{border-color:var(--cyan);}
+.clear-lnk{font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline;background:none;border:none;}
+.clear-lnk:hover{color:var(--text);}
+
+/* Col toggles */
+.col-panel-wrap{margin-bottom:1rem;}
+.col-toggles{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:12px 14px;background:var(--s1);border:1px solid var(--b1);border-radius:10px;}
+.col-lbl-hdr{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;}
+.ctog{font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.ctog:hover{color:var(--text);}
+.ctog.on{background:var(--cyan-dim);border-color:rgba(34,211,238,0.28);color:var(--cyan2);}
+
+/* ── Table ── */
+.tbl-wrap-outer{background:var(--s1);border:1px solid var(--b1);border-radius:16px;overflow:hidden;}
+.tbl-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--b1);flex-wrap:wrap;gap:8px;}
+.tbl-title{font-size:13px;font-weight:700;letter-spacing:0.01em;display:flex;align-items:center;gap:8px;}
+.tbl-title-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);flex-shrink:0;}
+.tbl-meta{font-size:11px;font-family:var(--mono);color:var(--muted);}
+.tbl-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{padding:10px 14px;text-align:left;font-size:9px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-weight:600;border-bottom:1px solid var(--b1);background:rgba(255,255,255,0.008);white-space:nowrap;cursor:pointer;user-select:none;transition:color 0.15s;}
+thead th:hover{color:var(--text);}
+thead th.num{text-align:right;}
+thead th.act{color:var(--cyan);}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--b1);vertical-align:middle;transition:background 0.1s;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:rgba(34,211,238,0.025);cursor:pointer;}
+td.num{text-align:right;font-family:var(--mono);font-size:12px;font-weight:600;}
+.rk-cell{font-size:11px;font-family:var(--mono);font-weight:700;color:var(--faint);min-width:32px;}
+.rk-top{font-size:17px;}
+.name-cell{font-weight:700;font-size:13px;}
+.gh-link{color:var(--violet2);text-decoration:none;font-family:var(--mono);font-size:11px;display:inline-flex;align-items:center;gap:4px;transition:color 0.15s;}
+.gh-link:hover{color:white;}
+.gh-link svg{width:10px;height:10px;opacity:0.5;}
+
+/* Score bar */
+.sbar-wrap{display:flex;align-items:center;gap:7px;}
+.sbar{height:3px;border-radius:2px;background:var(--b1);flex:1;min-width:40px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:2px;transition:width 0.7s cubic-bezier(.22,1,.36,1);}
+.snum{font-family:var(--mono);font-size:12px;font-weight:600;min-width:26px;text-align:right;}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;font-family:var(--mono);letter-spacing:0.02em;white-space:nowrap;}
+.badge::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.b-green{background:rgba(16,185,129,0.1);color:var(--emerald2);border:1px solid rgba(16,185,129,0.2);}
+.b-green::before{background:var(--emerald2);animation:blink 2s infinite;}
+.b-amber{background:rgba(245,158,11,0.1);color:var(--amber2);border:1px solid rgba(245,158,11,0.2);}
+.b-amber::before{background:var(--amber2);}
+.b-rose{background:rgba(244,63,94,0.1);color:var(--rose2);border:1px solid rgba(244,63,94,0.2);}
+.b-rose::before{background:var(--rose2);}
+.b-violet{background:rgba(129,140,248,0.1);color:var(--violet2);border:1px solid rgba(129,140,248,0.2);}
+.b-violet::before{background:var(--violet2);}
+.b-gray{background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--b1);}
+.b-gray::before{background:var(--faint);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* PR mini counts */
+.pr-counts{display:inline-flex;gap:6px;align-items:center;}
+.pr-pip{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:5px;font-weight:600;}
+.pr-total{background:rgba(34,211,238,0.08);color:var(--cyan2);}
+.pr-merged{background:rgba(129,140,248,0.08);color:var(--violet2);}
+.pr-open{background:rgba(16,185,129,0.08);color:var(--emerald2);}
+.pr-closed{background:rgba(244,63,94,0.08);color:var(--rose2);}
+
+/* qbadge */
+.qb{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:5px;font-weight:600;}
+.qb-hi{background:rgba(16,185,129,0.1);color:var(--emerald2);}
+.qb-mid{background:rgba(245,158,11,0.1);color:var(--amber2);}
+.qb-lo{background:rgba(244,63,94,0.1);color:var(--rose2);}
+
+/* Bottom bar */
+.bottom-bar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--b1);flex-wrap:wrap;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald2);flex-shrink:0;}
+.live-dot.loading{background:var(--amber2);animation:blink 1s infinite;}
+.bot-lbl{font-size:11px;font-family:var(--mono);color:var(--muted);flex-grow:1;}
+.prog-track{flex:1;height:2px;background:var(--b1);border-radius:2px;max-width:140px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet2));border-radius:2px;transition:width 1s linear;}
+.cdown{font-size:10px;font-family:var(--mono);color:var(--faint);}
+
+/* Empty / loading */
+.empty-state{padding:3.5rem;text-align:center;}
+.empty-icon{font-size:36px;margin-bottom:14px;opacity:0.2;}
+.empty-title{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+.empty-sub{font-size:11px;color:var(--faint);font-family:var(--mono);}
+.shimmer{background:linear-gradient(90deg,var(--s2) 25%,rgba(255,255,255,0.03) 50%,var(--s2) 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:4px;height:11px;display:inline-block;}
+.loading-row td{padding:7px 10px !important;background:rgba(99,102,241,0.03);}
+.loading-row:hover td{background:rgba(99,102,241,0.06) !important;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Legend */
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--b1);background:rgba(255,255,255,0.003);}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);color:var(--faint);}
+.legend-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto;animation:mfade 0.2s ease;}
+.modal-overlay.hidden{display:none;}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:20px;width:100%;max-width:780px;overflow:hidden;animation:mup 0.25s cubic-bezier(.22,1,.36,1);}
+@keyframes mup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modal-hdr{padding:1.5rem 1.75rem;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:14px;}
+.modal-av{width:54px;height:54px;border-radius:50%;border:2px solid var(--b2);}
+.modal-name{font-size:17px;font-weight:800;margin-bottom:2px;letter-spacing:-0.3px;}
+.modal-sub{font-size:11px;font-family:var(--mono);color:var(--muted);}
+.modal-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.modal-close:hover{background:var(--s3);color:var(--text);}
+.modal-body{padding:1.75rem;}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+@media(max-width:600px){.score-grid{grid-template-columns:repeat(2,1fr);}}
+.sc-card{background:var(--s2);border:1px solid var(--b1);border-radius:12px;padding:14px 16px;}
+.sc-card-lbl{font-size:9px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:7px;}
+.sc-card-val{font-size:22px;font-weight:800;letter-spacing:-0.5px;}
+.msec{margin-bottom:1.5rem;}
+.msec-title{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--b1);}
+.pr-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1);}
+.pr-row:last-child{border-bottom:none;}
+.pr-tc{flex:1;font-size:12px;min-width:0;}
+.pr-title-txt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;margin-bottom:2px;}
+.pr-meta{font-size:10px;font-family:var(--mono);color:var(--muted);}
+.pr-qbar{width:50px;height:3px;border-radius:2px;background:var(--b1);overflow:hidden;}
+.pr-qfill{height:100%;border-radius:2px;}
+
+/* PR stat cards in modal */
+.pr-stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.5rem;}
+@media(max-width:600px){.pr-stat-row{grid-template-columns:repeat(3,1fr);}}
+.pr-stat{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:12px 14px;text-align:center;}
+.pr-stat-lbl{font-size:9px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.pr-stat-val{font-size:20px;font-weight:800;}
+/* Quality PR row highlight in modal list */
+.pr-row.is-quality{background:rgba(245,158,11,0.05);border-radius:8px;border-left:2px solid rgba(245,158,11,0.35);padding-left:8px;margin-left:-2px;}
+
+/* ── Responsive ── */
+@media(max-width:760px){
+  .podium{gap:8px;}
+  .p-card{padding:1.25rem 1rem;}
+  .p-score{font-size:24px;}
+  .p-gold .p-avatar{width:60px;height:60px;}
+  .p-silver .p-avatar,.p-bronze .p-avatar{width:50px;height:50px;}
+}
+@media(max-width:500px){
+  .podium{flex-direction:column;align-items:center;}
+  .p-card{width:100%;max-width:320px;min-height:auto!important;}
+  .score-grid{grid-template-columns:1fr 1fr;}
+}
+/* Email cell */
+.email-cell{font-family:var(--mono);font-size:11px;color:var(--cyan2);cursor:pointer;padding:2px 6px;border-radius:5px;background:rgba(34,211,238,0.06);border:1px solid rgba(34,211,238,0.15);transition:background 0.15s;display:inline-block;}
+.email-cell:hover{background:rgba(34,211,238,0.12);}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--s3);border:1px solid var(--b2);color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 18px;border-radius:8px;z-index:200;opacity:0;transition:opacity 0.2s;pointer-events:none;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="bg-noise"></div>
+<div class="bg-orb1"></div>
+<div class="bg-orb2"></div>
+<div class="bg-orb3"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="app"><div class="inner">
+
+<!-- ── Topbar ── -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <!-- Graduation cap / academic trophy icon -->
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3L1 9l11 6 9-4.91V17M5 13.5V18c0 1.5 3.13 3 7 3s7-1.5 7-3v-4.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">Student Performance Board</div>
+      <div class="brand-sub">Open Source Mentorship · Score Tracker</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-sm" id="settingsBtn" onclick="toggleSettings()">⚙ Configure</button>
+    <button class="btn btn-sm" id="colBtn" onclick="toggleColPanel()">⊞ Columns</button>
+    <button class="btn btn-sm" onclick="downloadCSV()">⬇ Export CSV</button>
+    <button class="btn btn-sm btn-cyan" onclick="fetchAll()" id="refreshBtn">↻ Refresh</button>
+    <button class="btn btn-sm" onclick="stopFetch()" id="stopBtn" style="display:none;background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.35);color:#f87171;">⏹ Stop</button>
+  </div>
+</div>
+
+<!-- ── Stats ── -->
+<div class="stats-row">
+  <div class="stat-card"><span class="stat-icon">👥</span><div class="stat-label">Students</div><div class="stat-val c-muted" id="s-students">—</div></div>
+  <div class="stat-card"><span class="stat-icon">🏆</span><div class="stat-label">Top Score</div><div class="stat-val c-gold" id="s-topscore">—</div></div>
+  <div class="stat-card"><span class="stat-icon">📊</span><div class="stat-label">Avg Total</div><div class="stat-val c-cyan" id="s-avgscore">—</div></div>
+  <div class="stat-card"><span class="stat-icon">⚡</span><div class="stat-label">Avg Quality</div><div class="stat-val c-amber" id="s-avgquality">—</div></div>
+  <div class="stat-card"><span class="stat-icon">🔀</span><div class="stat-label">Total PRs</div><div class="stat-val c-violet" id="s-totalprs">—</div></div>
+  <div class="stat-card"><span class="stat-icon">🟢</span><div class="stat-label">Active Today</div><div class="stat-val c-emerald" id="s-today">—</div></div>
+</div>
+
+<!-- ── Settings Panel ── -->
+<div id="settingsPanel" style="display:none;">
+  <div class="config-panel">
+    <div class="config-grid">
+      <div>
+        <div class="cfg-section-label">Auth &amp; Data Sources</div>
+        <div class="lbl">GitHub Token (Required for Quality Scoring)</div>
+        <div class="hint">Settings → Developer Settings → PAT → Classic → public_repo scope</div>
+        <input type="password" class="inp" id="ghToken" placeholder="github_pat_xxxxxxxxxxxxxxxxxxxx" style="margin-bottom:1rem;" autocomplete="new-password">
+
+        <div class="lbl">Attendance Data</div>
+        <div class="hint">Google Sheet CSV URL  /  upload CSV  /  or paste inline below.<br>
+          <b>2-row header auto-detected</b> — if row 1 is a title (e.g. "Student Details"), it is skipped and row 2 is used as the header. Data is read from row 3 onwards.<br>
+          CSV headers: <b>name, overall average, attendance-jan, attendance-feb …</b> or <b>Name, Jan, Feb …</b><br>
+          Inline: <b>Name | 90</b> (single) &nbsp;·&nbsp; <b>Name | Jan:90 | Feb:85</b> (monthly)</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;">
+          <input type="text" class="inp" id="attendanceUrl" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv" style="flex:1;" autocomplete="off">
+          <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;flex-shrink:0;">📂 CSV<input type="file" accept=".csv" style="display:none" onchange="handleCSVUpload(this,'attendance')"></label>
+        </div>
+        <div id="attendanceFileLabel" class="file-label"></div>
+        <div class="hint" style="margin-top:6px;color:var(--emerald2);">Or paste inline — one per line:</div>
+        <textarea class="inp" id="attendanceText" style="min-height:80px;resize:vertical;line-height:1.8;" autocomplete="off" placeholder="Single value:&#10;Aman Kumar | 90&#10;&#10;Monthly:&#10;Aman Kumar | Jan:88 | Feb:90 | Mar:85 | Apr:92 | May:78"></textarea>
+
+        <div class="lbl" style="margin-top:0.85rem;">Feedback Data</div>
+        <div class="hint">Google Sheet CSV URL  /  upload CSV  /  or paste inline below.<br>
+          <b>2-row header auto-detected</b> — same as attendance: title row is skipped, data starts from row 3.<br>
+          CSV headers: <b>name, feedback-jan, feedback-feb …</b> or <b>name, feedback-q1, feedback-q2 …</b> — all cols averaged. Also: <b>Name, Internal, External</b></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;">
+          <input type="text" class="inp" id="feedbackUrl" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv" style="flex:1;" autocomplete="off">
+          <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;flex-shrink:0;">📂 CSV<input type="file" accept=".csv" style="display:none" onchange="handleCSVUpload(this,'feedback')"></label>
+        </div>
+        <div id="feedbackFileLabel" class="file-label"></div>
+        <div class="hint" style="margin-top:6px;color:var(--emerald2);">Or paste inline — one per line:</div>
+        <textarea class="inp" id="feedbackText" style="min-height:72px;resize:vertical;line-height:1.8;" autocomplete="off" placeholder="Aman Kumar | 4.5 | 3.8&#10;Priya Sharma | 4&#10;Shrestha Pratap | 3.5 | 4.2"></textarea>
+      </div>
+      <div>
+        <div class="cfg-section-label">Student List</div>
+        <div class="lbl">Students</div>
+        <div class="hint">One per line: <b>Name | https://github.com/username</b>  OR  upload a CSV (Name, GitHub URL)</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
+          <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">📂 Upload CSV<input type="file" accept=".csv" style="display:none" onchange="handleStudentCSV(this)"></label>
+          <span id="studentCSVLabel" class="file-label" style="display:none;"></span>
+        </div>
+        <textarea class="inp" id="studentInput" autocomplete="off" placeholder="Aman Kumar | https://github.com/Aman-Cool&#10;Priya Sharma | https://github.com/priya-sh&#10;Shrestha Pratap | https://github.com/ShreshthaPratap"></textarea>
+      </div>
+    </div>
+    <div id="settingsError" class="err-msg"></div>
+    <div class="btn-row">
+      <button class="btn btn-cyan" onclick="loadAndFetch()">⚡ Load &amp; Fetch All</button>
+      <button class="btn" onclick="loadSheetsOnly()">↻ Refresh Sheets Only</button>
+      <button class="btn" onclick="toggleSettings()">✕ Close</button>
+    </div>
+    <div id="sheetStatus" style="margin-top:10px;font-size:11px;font-family:var(--mono);display:flex;gap:12px;flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<!-- ── Column Panel ── -->
+<div id="colPanel" style="display:none;" class="col-panel-wrap">
+  <div class="col-toggles">
+    <span class="col-lbl-hdr">Columns:</span>
+    <div id="colToggles" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<!-- ── Podium ── -->
+<div id="podiumSection" style="display:none;" class="podium-section">
+  <div class="podium-heading">Top Performers</div>
+  <div class="podium" id="podium"></div>
+</div>
+
+<!-- ── Controls Row ── -->
+<div class="controls-row" id="controlsRow" style="display:none;">
+  <div class="filter-bar">
+    <span class="filter-lbl">Filter:</span>
+    <div id="monthFilters" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+    <input type="date" class="date-in" id="dateFrom" autocomplete="off" onchange="autoApplyDateFilter()">
+    <span style="font-size:11px;color:var(--faint)">–</span>
+    <input type="date" class="date-in" id="dateTo" autocomplete="off" onchange="autoApplyDateFilter()">
+    <button class="clear-lnk" onclick="clearFilters()">Clear</button>
+  </div>
+</div>
+
+<!-- ── Table ── -->
+<div class="tbl-wrap-outer">
+  <div id="filterBanner" style="display:none;align-items:center;gap:10px;padding:10px 18px;background:rgba(124,106,255,0.08);border-bottom:1px solid rgba(124,106,255,0.2);font-size:11px;font-family:var(--mono);color:var(--accent2);flex-wrap:wrap;"></div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>Total Score = Quality PR(50%) + Attendance(25%) + Feedback(25%) — all filter to selected period</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber2)"></div>⭐ Quality PR = top-5 scored <b>merged</b> PRs (avg) · counts toward score</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--violet2)"></div>Merged = merged but not in top-5 quality</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--emerald2)"></div>Raised = open / in-progress · Closed = rejected (excluded from score)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--faint)"></div>Click any row for full breakdown</div>
+  </div>
+  <div class="tbl-header">
+    <div class="tbl-title"><div class="tbl-title-dot"></div>Leaderboard</div>
+    <div class="tbl-meta" id="tableMeta">No data loaded — click Configure to begin</div>
+  </div>
+  <div class="tbl-scroll">
+    <table id="mainTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody">
+        <tr><td colspan="10"><div class="empty-state">
+          <div class="empty-icon">🎓</div>
+          <div class="empty-title">No students loaded</div>
+          <div class="empty-sub">Click "⚙ Configure" to add students and GitHub token</div>
+        </div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bottom-bar">
+    <div class="live-dot" id="liveDot"></div>
+    <span class="bot-lbl" id="botLabel">Not loaded</span>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <span class="cdown" id="cdown"></span>
+  </div>
+</div>
+
+</div></div><!-- end .inner .app -->
+
+<!-- ── Modal ── -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr">
+      <img class="modal-av" id="modalAvatar" src="" alt="">
+      <div>
+        <div class="modal-name" id="modalName"></div>
+        <div class="modal-sub" id="modalSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="score-grid" id="modalScoreCards" style="grid-template-columns:repeat(3,1fr);"></div>
+      <div class="pr-stat-row" id="modalPRStats"></div>
+      <div class="msec">
+        <div class="msec-title">PR Quality Breakdown (Top 10)</div>
+        <div id="modalPRList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let students = [];
+let token = '';
+let allData = {};
+let attendanceMap = {};
+let attendanceMonthlyMap = {};
+let feedbackMap = {};
+let sortCol = 'totalScore';
+let sortDir = -1;
+let activeMonth = null, activeStart = null, activeEnd = null;
+let autoTimer = null, tickTimer = null, cd = 1800;
+let fetchAborted = false; // stop-fetch flag
+
+// Default visible: rank, name, qualityPR, mergedPRs, openPRs, attendance, feedback, totalScore
+// Hidden by default: github, totalPRs, lastPR, status, email
+let colVisibility = {
+  rank:true, name:true, github:false,
+  qualityPR:true, mergedPRs:true, openPRs:true,
+  attendance:true, feedback:true, totalScore:true,
+  totalPRs:false, lastPR:false, status:false, email:false
+};
+let settingsOpen = false, colPanelOpen = false;
+let attendanceCSVText = null;
+let feedbackCSVText = null;
+
+// ══════════════════════════════════════════════
+// CSV FILE UPLOAD HANDLERS
+// ══════════════════════════════════════════════
+function handleCSVUpload(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    if (type === 'attendance') {
+      attendanceCSVText = text;
+      const el = document.getElementById('attendanceFileLabel');
+      el.textContent = '✓ ' + file.name;
+      el.style.display = 'block';
+      document.getElementById('attendanceUrl').value = '';
+      document.getElementById('attendanceUrl').placeholder = '(using uploaded file)';
+    } else {
+      feedbackCSVText = text;
+      const el = document.getElementById('feedbackFileLabel');
+      el.textContent = '✓ ' + file.name;
+      el.style.display = 'block';
+      document.getElementById('feedbackUrl').value = '';
+      document.getElementById('feedbackUrl').placeholder = '(using uploaded file)';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function handleStudentCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const rows = parseCSV(e.target.result).filter(r => r.length >= 2 && r[0]);
+    const lines = rows.map(r => {
+      const name = r[0].trim();
+      let url = (r[1] || '').trim().replace(/^http:\/\//, 'https://').replace(/\/$/, '');
+      if (!url.startsWith('http')) url = 'https://github.com/' + url;
+      return `${name} | ${url}`;
+    }).join('\n');
+    document.getElementById('studentInput').value = lines;
+    const lbl = document.getElementById('studentCSVLabel');
+    lbl.textContent = '✓ ' + file.name + ' (' + rows.length + ' students)';
+    lbl.style.display = 'inline';
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function normalizeName(s) {
+  return (s || '')
+    .toLowerCase().trim()
+    .replace(/[^a-z0-9 ]/g, ' ')  // replace symbols with space first
+    .replace(/\s+/g, ' ')          // then collapse all runs of spaces
+    .trim();
+}
+function nameTokens(s) {
+  return normalizeName(s).split(' ').filter(w => w.length > 1 && !/^\d+$/.test(w));
+}
+
+// ══════════════════════════════════════════════
+// MONTH HELPERS
+// ══════════════════════════════════════════════
+const MONTH_MAP = {
+  'jan':'01','january':'01',
+  'feb':'02','february':'02',
+  'mar':'03','march':'03',
+  'apr':'04','april':'04',
+  'may':'05',
+  'jun':'06','june':'06',
+  'jul':'07','july':'07',
+  'aug':'08','august':'08',
+  'sep':'09','sept':'09','september':'09',
+  'oct':'10','october':'10',
+  'nov':'11','november':'11',
+  'dec':'12','december':'12',
+};
+
+// Returns array of 'MM' strings covered by the current filter
+function getFilterMonths() {
+  if (activeMonth) return [activeMonth.split('-')[1]];
+  if (activeStart || activeEnd) {
+    const s = activeStart || activeEnd;
+    const e = activeEnd   || activeStart;
+    const [sy, sm] = s.split('-').map(Number);
+    const [ey, em] = e.split('-').map(Number);
+    const months = [];
+    let cy = sy, cm = sm;
+    while (cy < ey || (cy === ey && cm <= em)) {
+      months.push(String(cm).padStart(2,'0'));
+      cm++; if (cm > 12) { cm = 1; cy++; }
+    }
+    return [...new Set(months)];
+  }
+  return [];
+}
+
+// Returns PRs created within the active filter period — mirrors tracker's getFilteredCountsByStatus
+// Uses created_at in LOCAL timezone, exactly as tracker does
+function getPRsInPeriod(prs) {
+  if (!prs?.length) return [];
+  return prs.filter(pr => {
+    if (!pr.created_at) return false;
+    const d = new Date(pr.created_at).toLocaleDateString('en-CA');
+    if (activeMonth && d.slice(0,7) !== activeMonth) return false;
+    if (activeStart && d < activeStart) return false;
+    if (activeEnd   && d > activeEnd)   return false;
+    return true;
+  });
+}
+
+// QPR score: among PRs created in period, score the merged ones
+function getFilteredQPRScore(data) {
+  if (!data?.prs?.length) return null;
+  if (!(activeMonth || activeStart || activeEnd)) return data.qualityScore ?? null;
+  const merged = getPRsInPeriod(data.prs).filter(pr => pr.merged_at);
+  if (!merged.length) return null;
+  const top5 = [...merged].sort((a,b)=>(b.qualityScore||0)-(a.qualityScore||0)).slice(0,5);
+  return Math.round(top5.reduce((s,p)=>s+(p.qualityScore||0),0)/top5.length);
+}
+
+function getFilteredQPRCount(data) {
+  if (!data?.prs?.length) return 0;
+  if (!(activeMonth || activeStart || activeEnd)) return data.qualityCount ?? 0;
+  return Math.min(5, getPRsInPeriod(data.prs).filter(pr => pr.merged_at).length);
+}
+
+// { total, merged, open, closed } — PRs created in period, state from repo API
+function getFilteredCounts(data) {
+  if (!data?.prs?.length) return { total:0, merged:0, open:0, closed:0 };
+  const filtered = getPRsInPeriod(data.prs);
+  let merged=0, open=0, closed=0;
+  for (const pr of filtered) {
+    if (pr.merged_at) merged++;
+    else if (pr.state === 'open') open++;
+    else closed++;
+  }
+  return { total: filtered.length, merged, open, closed };
+}
+
+// Attendance: for a filter → return that month's value ONLY (null if missing, never fall back to total)
+function getAttendanceForFilter(name, username) {
+  const months = getFilterMonths();
+  if (!months.length) return findInMap(attendanceMap, name, username); // no filter → all-time
+  const monthly = findInMap(attendanceMonthlyMap, name, username);
+  if (monthly && typeof monthly === 'object') {
+    const vals = months.map(m => monthly[m]).filter(v => v != null && !isNaN(v));
+    if (vals.length) return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length * 10)/10;
+  }
+  return null; // no monthly data for this period → show —, never fall back to all-time
+}
+
+// Feedback: for a filter → return that month's value ONLY (null if missing)
+function getFeedbackForFilter(name, username) {
+  const months = getFilterMonths();
+  if (!months.length) return findInMap(feedbackMap, name, username); // no filter → all-time
+  const fbMonthly = window._feedbackMonthlyMap
+    ? findInMap(window._feedbackMonthlyMap, name, username) : null;
+  if (fbMonthly && typeof fbMonthly === 'object') {
+    const vals = months.map(m => fbMonthly[m]).filter(v => v != null && !isNaN(v));
+    if (vals.length) return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length * 100)/100;
+  }
+  return null; // no monthly data for this period → show —
+}
+
+function parseStudents(raw) {
+  return raw.trim().split('\n').map(line => {
+    line = line.trim(); if (!line) return null;
+    const sep = line.includes('|') ? '|' : ',';
+    const parts = line.split(sep).map(s => s.trim());
+    if (parts.length < 2) return null;
+    let url = parts[1].replace(/^http:\/\//, 'https://').replace(/\/$/, '');
+    if (!url.startsWith('http')) url = 'https://github.com/' + url;
+    const username = url.split('/').pop();
+    return { name: parts[0], username, profileUrl: url };
+  }).filter(Boolean);
+}
+
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.trim().split('\n');
+  // Auto-detect delimiter: if the first line has more tabs than commas, use tab
+  const firstLine = lines[0] || '';
+  const tabCount = (firstLine.match(/\t/g) || []).length;
+  const commaCount = (firstLine.match(/,/g) || []).length;
+  const delim = tabCount > commaCount ? '\t' : ',';
+  for (const line of lines) {
+    const cols = [];
+    let inQ = false, cur = '';
+    for (const ch of line) {
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === delim && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+function findInMap(map, name, username) {
+  if (!map || !Object.keys(map).length) return null;
+  const nUser = (username || '').toLowerCase();
+
+  // 1. Exact normalized match
+  for (const [k, v] of Object.entries(map)) {
+    const nk = normalizeName(k);
+    const nn = normalizeName(name);
+    if (nk === nn || nk === nUser) return v;
+  }
+
+  // 2. Token-based fuzzy: all tokens of the shorter name must appear in the longer
+  const nameToks = nameTokens(name);
+  for (const [k, v] of Object.entries(map)) {
+    const keyToks = nameTokens(k);
+    const shorter = nameToks.length <= keyToks.length ? nameToks : keyToks;
+    const longer  = nameToks.length <= keyToks.length ? keyToks  : nameToks;
+    if (shorter.length > 0 && shorter.every(t => longer.some(l => l.includes(t) || t.includes(l)))) return v;
+  }
+
+  // 3. Contains match as fallback
+  const nn = normalizeName(name);
+  for (const [k, v] of Object.entries(map)) {
+    const nk = normalizeName(k);
+    if (nn.includes(nk) || nk.includes(nn)) return v;
+  }
+  return null;
+}
+
+function calcTotalScore(q, att, fb) {
+  // Each component: if null/undefined treat as 0 for score purposes
+  const qs = (q  != null ? q  : 0) * 0.50;
+  const as = (att != null ? att : 0) * 0.25;
+  const fs = (fb  != null ? (fb / 5) * 100 : 0) * 0.25;
+  return Math.round((qs + as + fs) * 10) / 10;
+}
+
+function qColor(score) {
+  if (score >= 65) return 'var(--emerald2)';
+  if (score >= 35) return 'var(--amber2)';
+  return 'var(--rose2)';
+}
+function qbClass(score) {
+  if (score >= 65) return 'qb qb-hi';
+  if (score >= 35) return 'qb qb-mid';
+  return 'qb qb-lo';
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+// ══════════════════════════════════════════════
+// GITHUB API
+// ══════════════════════════════════════════════
+function hdrs() {
+  const h = { 'Accept': 'application/vnd.github+json' };
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  return h;
+}
+
+async function ghFetch(url, attempt = 1) {
+  if (fetchAborted) throw new Error('ABORTED');
+  const controller = new AbortController();
+  const tid = setTimeout(() => controller.abort(), 10000); // 10s timeout per request
+  let res;
+  try {
+    res = await fetch(url, { headers: hdrs(), signal: controller.signal });
+  } catch(e) {
+    clearTimeout(tid);
+    if (e.name === 'AbortError') throw new Error('ABORTED');
+    throw e;
+  }
+  clearTimeout(tid);
+  if (fetchAborted) throw new Error('ABORTED');
+  if ((res.status === 403 || res.status === 429) && attempt <= 3) {
+    const wait = Math.min(Math.max(parseInt(res.headers.get('Retry-After') || '8'), attempt * 5), 30);
+    await sleep(wait * 1000);
+    return ghFetch(url, attempt + 1);
+  }
+  return res;
+}
+
+async function searchPRs(username) {
+  let items = [], page = 1;
+  while (true) {
+    if (fetchAborted) return { error: true, status: 0, message: 'ABORTED' };
+    const url = `https://api.github.com/search/issues?q=type:pr+author:${encodeURIComponent(username)}&per_page=100&page=${page}&sort=created&order=desc`;
+    let res;
+    try { res = await ghFetch(url); }
+    catch(e) { return { error: true, status: 0, message: e.message }; }
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      return { error: true, status: res.status, message: d.message || 'API Error' };
+    }
+    const data = await res.json();
+    if (!data.items?.length) break;
+    items = items.concat(data.items);
+    if (items.length >= data.total_count || data.items.length < 100) break;
+    page++;
+    await sleep(200);
+  }
+  return items;
+}
+
+async function getPRDetails(prItem) {
+  const m = prItem.html_url.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
+  if (!m) return { ...prItem, merged_at: prItem.pull_request?.merged_at || null };
+  const [, owner, repo, num] = m;
+  try {
+    const res = await ghFetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${num}`);
+    if (!res.ok) return { created_at: prItem.created_at, state: prItem.state, merged_at: prItem.pull_request?.merged_at || null, title: prItem.title, html_url: prItem.html_url, comments: prItem.comments || 0, review_comments: 0 };
+    const pr = await res.json();
+    return { created_at: prItem.created_at, updated_at: pr.updated_at, state: pr.state, merged_at: pr.merged_at, title: pr.title, html_url: pr.html_url, comments: pr.comments || 0, review_comments: pr.review_comments || 0, additions: pr.additions || 0, deletions: pr.deletions || 0, changed_files: pr.changed_files || 0 };
+  } catch(e) {
+    return { created_at: prItem.created_at, state: prItem.state, merged_at: null, title: prItem.title, html_url: prItem.html_url, comments: prItem.comments || 0, review_comments: 0 };
+  }
+}
+
+async function getPRFiles(prItem) {
+  const m = prItem.html_url.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
+  if (!m) return null;
+  const [, owner, repo, num] = m;
+  try {
+    const res = await ghFetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${num}/files?per_page=100`);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch(e) { return null; }
+}
+
+async function getGitHubEmail(username) {
+  // Method 1: public profile API
+  try {
+    const res = await ghFetch(`https://api.github.com/users/${username}`);
+    if (res.ok) {
+      const u = await res.json();
+      if (u.email) return u.email;
+    }
+  } catch(e) {}
+  // Method 2: scan recent commit emails from public events
+  try {
+    const res = await ghFetch(`https://api.github.com/users/${username}/events/public?per_page=30`);
+    if (res.ok) {
+      const events = await res.json();
+      for (const ev of events) {
+        if (ev.type === 'PushEvent') {
+          for (const commit of (ev.payload?.commits || [])) {
+            const email = commit?.author?.email;
+            if (email && !email.includes('noreply') && !email.includes('users.noreply')) return email;
+          }
+        }
+      }
+    }
+  } catch(e) {}
+  return null;
+}
+
+// ══════════════════════════════════════════════
+// QUALITY SCORING ENGINE
+// ══════════════════════════════════════════════
+function scorePR(pr, files) {
+  const title = (pr.title || '').toLowerCase();
+  const reasons = [];
+
+  // A. Complexity Score (30%) ─────────────────────────
+  let complexityScore = 25;
+  if (files && files.length) {
+    const backendPat = {
+      'auth':       'auth flow',
+      'api':        'API layer',
+      'hook':       'custom hook',
+      'service':    'service layer',
+      'database':   'database',
+      'db':         'database',
+      'middleware': 'middleware',
+      'controller': 'controller logic',
+      'model':      'data model',
+      'redux':      'state management',
+      'store':      'state management',
+      'context':    'context/state',
+      'route':      'routing',
+      'schema':     'DB schema',
+      'migration':  'DB migration',
+      'query':      'DB query',
+      'utils/':     'core utilities',
+      'lib/':       'shared library',
+      'config/':    'config layer',
+    };
+    const lowPat = ['readme','.md','typo','color','colour','.css','style','package-lock','.lock','.txt','changelog'];
+    const fNames = files.map(f => f.filename.toLowerCase());
+    const totalAdds = files.reduce((s,f) => s+(f.additions||0),0);
+    const totalDels = files.reduce((s,f) => s+(f.deletions||0),0);
+    const codeFiles = files.filter(f => ['js','ts','jsx','tsx','py','java','go','rs','cpp','c','cs','php','rb','swift','kt','vue'].includes(f.filename.split('.').pop().toLowerCase()));
+    const allLow = fNames.every(n => lowPat.some(p => n.includes(p)));
+
+    // Find the first matching backend pattern for a nice label
+    let backendLabel = null;
+    outer: for (const [pat, label] of Object.entries(backendPat)) {
+      for (const n of fNames) { if (n.includes(pat)) { backendLabel = label; break outer; } }
+    }
+
+    if (allLow) {
+      complexityScore = 5 + Math.min(8, totalAdds/15);
+      reasons.push('docs/style only');
+    } else if (backendLabel && codeFiles.length >= 2) {
+      complexityScore = 70 + Math.min(30, (totalAdds+totalDels)/40);
+      reasons.push(backendLabel);
+    } else if (codeFiles.length > 0) {
+      complexityScore = 30 + Math.min(40, (totalAdds+totalDels)/30);
+      reasons.push('functional code change');
+    } else {
+      complexityScore = 15 + Math.min(20, totalAdds/20);
+    }
+  }
+
+  // B. PR Type Score (25%) ────────────────────────────
+  const typeMap = [
+    { kws:['authentication'],            label:'authentication system',  score:()=>85+Math.random()*15 },
+    { kws:['dashboard'],                 label:'dashboard feature',      score:()=>80+Math.random()*20 },
+    { kws:['optimization','optimize'],   label:'performance optimization',score:()=>75+Math.random()*20 },
+    { kws:['analytics'],                 label:'analytics feature',      score:()=>78+Math.random()*18 },
+    { kws:['integrate','integration'],   label:'integration',            score:()=>76+Math.random()*20 },
+    { kws:['migrate','migration'],       label:'migration',              score:()=>72+Math.random()*20 },
+    { kws:['refactor'],                  label:'code refactor',          score:()=>55+Math.random()*25 },
+    { kws:['feature','feat'],            label:'new feature',            score:()=>72+Math.random()*25 },
+    { kws:['implement'],                 label:'implementation',         score:()=>70+Math.random()*28 },
+    { kws:['create','build','setup','introduce','complete','system','module','component','page'],
+                                         label:'new module/component',   score:()=>68+Math.random()*28 },
+    { kws:['add'],                       label:'addition',               score:()=>65+Math.random()*25 },
+    { kws:['api'],                       label:'API work',               score:()=>70+Math.random()*25 },
+    { kws:['fix','bug','hotfix','patch','resolve'],
+                                         label:'bug fix',                score:()=>42+Math.random()*25 },
+    { kws:['update','improve','enhance','correct','adjust'],
+                                         label:'improvement',            score:()=>38+Math.random()*25 },
+    { kws:['typo','style','color','colour','text','readme','docs','whitespace','spacing','minor','chore','format','lint','wording','copy','rename','move'],
+                                         label:'minor/style change',     score:()=>1+Math.random()*2 },
+  ];
+  let typeScore = 32 + Math.random()*18; // neutral default
+  let typeLabel = null;
+  for (const entry of typeMap) {
+    if (entry.kws.some(k => title.includes(k))) {
+      typeScore = entry.score();
+      typeLabel = entry.label;
+      break;
+    }
+  }
+  if (typeLabel) reasons.push(typeLabel);
+
+  // C. Files Changed Score (15%) ──────────────────────
+  const numF = files ? files.length : (pr.changed_files || 1);
+  const filesScore = Math.min(100, numF<=1?18:numF<=3?40:numF<=6?65:numF<=10?82:95);
+  if (numF >= 2) reasons.push(`${numF} files changed`);
+
+  // D. Review Quality Score (15%) ─────────────────────
+  const comments = (pr.comments||0) + (pr.review_comments||0);
+  const reviewScore = Math.min(100, comments===0?10:comments<=2?35:comments<=5?65:90);
+  if (comments > 0) reasons.push(`${comments} review comment${comments>1?'s':''}`);
+
+  // E. Meaningful Code Change Score (15%) ─────────────
+  const adds = files ? files.reduce((s,f) => s+(f.additions||0),0) : (pr.additions||0);
+  const hasCode = files ? files.some(f => ['js','ts','jsx','tsx','py','java','go','rs','cpp','c','cs','php','rb','swift','kt','vue'].includes(f.filename.split('.').pop().toLowerCase())) : true;
+  let codeScore;
+  if (!hasCode) { codeScore = Math.min(20, adds/8); }
+  else {
+    codeScore = Math.min(100, adds<=5?8:adds<=20?25:adds<=60?55:adds<=150?78:95);
+    if (adds >= 30) reasons.push(`+${adds} lines`);
+  }
+
+  const total = complexityScore*0.30 + typeScore*0.25 + filesScore*0.15 + reviewScore*0.15 + codeScore*0.15;
+  return { score: Math.min(100, Math.max(1, Math.round(total))), reasons };
+}
+
+function calcQualityScore(prs) {
+  if (!prs?.length) return { score: 0, qualityCount: 0, mergedNQCount: 0, openCount: 0, closedCount: 0 };
+
+  // Partition
+  const mergedPRs  = prs.filter(p => p.merged_at != null);
+  const openCount  = prs.filter(p => !p.merged_at && p.state === 'open').length;
+  const closedCount= prs.filter(p => !p.merged_at && p.state !== 'open').length;
+
+  // Sort merged by quality score desc → top 5 are "Quality PRs"
+  const sortedMerged = [...mergedPRs].sort((a, b) => (b.qualityScore || 0) - (a.qualityScore || 0));
+  const top5         = sortedMerged.slice(0, 5);
+  const qualityCount = top5.length;
+  const mergedNQCount= Math.max(0, mergedPRs.length - qualityCount);
+
+  // Tag each PR so modal can highlight them
+  const qualitySet = new Set(top5.map(p => p.html_url));
+  prs.forEach(p => { p.isQuality = qualitySet.has(p.html_url); });
+
+  const score = qualityCount > 0
+    ? Math.round(top5.reduce((s, p) => s + (p.qualityScore || 0), 0) / qualityCount)
+    : 0;
+
+  return { score, qualityCount, mergedNQCount, openCount, closedCount };
+}
+
+// ══════════════════════════════════════════════
+// FETCH STUDENT DATA
+// ══════════════════════════════════════════════
+async function fetchStudent(s, onProgress) {
+  try {
+    if (fetchAborted) return { error: 'Stopped' };
+    onProgress('Searching PRs…');
+    const [searchItems, email] = await Promise.all([
+      searchPRs(s.username),
+      getGitHubEmail(s.username)
+    ]);
+    if (fetchAborted) return { error: 'Stopped' };
+    if (searchItems?.error) {
+      if (searchItems.status === 403) return { error: 'Rate limited. Add a GitHub token.' };
+      if (searchItems.status === 404 || searchItems.status === 422) return { error: 'User not found' };
+      return { error: searchItems.message };
+    }
+    if (!searchItems?.length) return { email, total:0, merged:0, qualityCount:0, mergedNQCount:0, open:0, closed:0, todayPRs:0, lastCreatedAt:null, prs:[], qualityScore:0 };
+
+    // Fetch true state for ALL PRs (same as tracker — no artificial 30 cap on counts)
+    onProgress(`Verifying ${searchItems.length} PRs…`);
+    const allPRDetails = [];
+    const batch = 5;
+    for (let i = 0; i < searchItems.length; i += batch) {
+      if (fetchAborted) return { error: 'Stopped' };
+      const b = searchItems.slice(i, i+batch);
+      const res = await Promise.all(b.map(it => getPRDetails(it)));
+      allPRDetails.push(...res);
+      if (i+batch < searchItems.length) await sleep(200);
+      onProgress(`Verified ${Math.min(i+batch, searchItems.length)} / ${searchItems.length} PRs…`);
+    }
+
+    // Fetch files only for top 10 most recent (for quality scoring) — token required
+    const toScore = allPRDetails.slice(0, 10);
+    if (token) {
+      onProgress('Analyzing PR quality…');
+      for (let i = 0; i < toScore.length; i += 3) {
+        if (fetchAborted) return { error: 'Stopped' };
+        const b = toScore.slice(i, i+3);
+        const files = await Promise.all(b.map(pr => getPRFiles(pr)));
+        b.forEach((pr, j) => { pr._files = files[j]; });
+        if (i+3 < toScore.length) await sleep(300);
+        onProgress(`Quality analysis: ${Math.min(i+3, toScore.length)} / ${toScore.length}`);
+      }
+    }
+
+    allPRDetails.forEach(pr => {
+      const filesData = toScore.find(p => p.html_url === pr.html_url)?._files;
+      const result = scorePR(pr, filesData);
+      pr.qualityScore   = result.score;
+      pr.qualityReasons = result.reasons;
+    });
+
+    // Counting — mirrors tracker exactly:
+    // merged: merged_at is not null
+    // open:   state === 'open' AND merged_at is null
+    // closed: state === 'closed' AND merged_at is null
+    // total:  merged + open + closed
+    // todayPRs: created_at date = today (local timezone)
+    // lastCreatedAt: most recently CREATED PR
+    const today = new Date().toLocaleDateString('en-CA');
+    const localDate = d => d ? new Date(d).toLocaleDateString('en-CA') : null;
+    let merged=0, open=0, closed=0, todayPRs=0, lastCreatedAt=null;
+    for (const pr of allPRDetails) {
+      if (pr.merged_at) merged++;
+      else if (pr.state === 'open') open++;
+      else closed++;
+      if (localDate(pr.created_at) === today) todayPRs++;
+      if (pr.created_at && (!lastCreatedAt || pr.created_at > lastCreatedAt)) lastCreatedAt = pr.created_at;
+    }
+    const total = merged + open + closed;
+
+    const qResult = calcQualityScore(allPRDetails);
+    return {
+      email,
+      total,
+      merged,
+      qualityCount:  qResult.qualityCount,
+      mergedNQCount: qResult.mergedNQCount,
+      open:    qResult.openCount,
+      closed:  qResult.closedCount,
+      todayPRs, lastCreatedAt,
+      prs: allPRDetails,
+      qualityScore: qResult.score
+    };
+  } catch(e) {
+    if (e.message === 'ABORTED' || fetchAborted) return { error: 'Stopped' };
+    return { error: e.message };
+  }
+}
+
+// ══════════════════════════════════════════════
+// SHEET STATUS UI
+// ══════════════════════════════════════════════
+function updateSheetStatus(key, text, label) {
+  const el = document.getElementById('sheetStatus');
+  if (!el) return;
+  const existing = el.querySelector('[data-key="' + key + '"]');
+  if (existing) existing.remove();
+  const badge = document.createElement('span');
+  badge.setAttribute('data-key', key);
+  badge.style.cssText = 'padding:3px 10px;border-radius:5px;font-size:10px;';
+  if (!text) {
+    badge.style.cssText += 'color:var(--rose2);background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.2);';
+    badge.textContent = '✕ ' + label + ': failed to load — check URL & sharing settings';
+  } else if (text === 'inline') {
+    badge.style.cssText += 'color:var(--emerald2);background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);';
+    badge.textContent = '✓ ' + label + ': loaded from inline text';
+  } else {
+    const rows = parseCSV(text).slice(1).filter(r => r.length >= 2 && r[0]).length;
+    badge.style.cssText += 'color:var(--emerald2);background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);';
+    badge.textContent = '✓ ' + label + ': ' + rows + ' rows';
+  }
+  el.appendChild(badge);
+}
+
+// ══════════════════════════════════════════════
+// GOOGLE SHEETS
+// ══════════════════════════════════════════════
+function sheetToCsvUrl(url) {
+  if (!url) return null;
+  url = url.trim();
+  // Already a proper CSV export URL — pass through unchanged
+  if (url.includes('pub?output=csv') || url.includes('export?format=csv')) return url;
+  // Published embed URL: /d/e/LONGKEY/pub → add ?output=csv
+  if (url.includes('/d/e/')) {
+    return url.includes('pub?') ? url + '&output=csv' : url.includes('/pub') ? url + '?output=csv' : url + '/pub?output=csv';
+  }
+  // Regular editor URL: extract sheet ID
+  const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return `https://docs.google.com/spreadsheets/d/${m[1]}/pub?output=csv`;
+  // Any other direct URL
+  if (url.startsWith('http')) return url;
+  return null;
+}
+
+async function fetchGoogleSheet(url) {
+  if (!url) return null;
+  const csvUrl = sheetToCsvUrl(url);
+  if (!csvUrl) return null;
+  // Try direct fetch
+  try {
+    const res = await fetch(csvUrl);
+    if (res.ok) {
+      const text = await res.text();
+      // Accept CSV (comma) or TSV (tab) — just reject empty or HTML error pages
+      if (text && !text.trim().startsWith('<!') && text.trim().length > 10) return text;
+    } else {
+      console.warn('[Sheet] Direct fetch failed:', res.status, csvUrl);
+    }
+  } catch(e) { console.warn('[Sheet] Direct fetch error:', e.message); }
+  // Fallback: CORS proxy
+  try {
+    const proxied = 'https://corsproxy.io/?' + encodeURIComponent(csvUrl);
+    const res2 = await fetch(proxied);
+    if (res2.ok) {
+      const text = await res2.text();
+      if (text && !text.trim().startsWith('<!') && text.trim().length > 10) return text;
+    } else {
+      console.warn('[Sheet] Proxy fetch failed:', res2.status, csvUrl);
+    }
+  } catch(e) { console.warn('[Sheet] Proxy fetch error:', e.message); }
+  // Fallback 2: allorigins proxy
+  try {
+    const proxied2 = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(csvUrl);
+    const res3 = await fetch(proxied2);
+    if (res3.ok) {
+      const text = await res3.text();
+      if (text && !text.trim().startsWith('<!') && text.includes(',')) return text;
+    }
+  } catch(e) {}
+  console.error('[Sheet] All fetch methods failed for:', csvUrl);
+  return null;
+}
+
+async function loadAttendance(url) {
+  const inlineRaw = document.getElementById('attendanceText')?.value?.trim();
+  if (inlineRaw) {
+    const totalMap = {}, monthlyMap = {};
+    for (const line of inlineRaw.split('\n')) {
+      const t = line.trim(); if (!t) continue;
+      const parts = t.split('|').map(s => s.trim());
+      if (!parts[0]) continue;
+      const name = normalizeName(parts[0]);
+      const monthly = {};
+      let total = null;
+      for (let i = 1; i < parts.length; i++) {
+        const part = parts[i]; if (!part) continue;
+        // Monthly format: Jan:90  or  Jan=90  or  jan 90
+        const mm = part.match(/^([a-zA-Z]+)\s*[:=\s]\s*([\d.]+)$/);
+        if (mm) {
+          const mn = MONTH_MAP[mm[1].toLowerCase()];
+          if (mn) { monthly[mn] = Math.min(100, parseFloat(mm[2])); continue; }
+        }
+        // Plain number → total
+        const v = parseFloat(part);
+        if (!isNaN(v) && total === null) total = Math.min(100, Math.max(0, v));
+      }
+      if (total === null && Object.keys(monthly).length)
+        total = Math.round(Object.values(monthly).reduce((a,b)=>a+b,0)/Object.values(monthly).length*10)/10;
+      if (total !== null) totalMap[name] = total;
+      if (Object.keys(monthly).length) monthlyMap[name] = monthly;
+    }
+    if (Object.keys(totalMap).length || Object.keys(monthlyMap).length) {
+      attendanceMonthlyMap = monthlyMap;
+      updateSheetStatus('att', 'inline', 'Attendance');
+      console.log('[Attendance] inline:', Object.keys(totalMap).length, 'total,', Object.keys(monthlyMap).length, 'monthly');
+      return totalMap;
+    }
+  }
+  const text = attendanceCSVText || await fetchGoogleSheet(url);
+  updateSheetStatus('att', text, 'Attendance');
+  if (!text) return {};
+  const allRows = parseCSV(text);
+  if (!allRows.length) return {};
+
+  // ── Auto-detect header row ──────────────────────────────────────────────────
+  // Scan the first 3 rows: the header row is the first one whose first cell
+  // looks like "name" / "student" (case-insensitive). Everything before it is
+  // a title row (e.g. "Student Details") and gets skipped automatically.
+  // If no row matches, fall back to row 0.
+  // Scan up to 5 rows to find the true header.
+  // Key insight: a title row like "Student Details" has only 1 non-empty cell.
+  // The real header row has multiple populated cells AND starts with a name-like label.
+  let headerRowIdx = -1;
+  for (let i = 0; i < Math.min(allRows.length, 5); i++) {
+    const row = allRows[i];
+    const first = (row[0] || '').toLowerCase().trim();
+    const nonEmpty = row.filter(c => c && c.toString().trim()).length;
+    const exactMatch = ['name','student','student name','students'].includes(first);
+    // A real header must have >1 non-empty cols (title rows are single merged cells)
+    const fuzzyMatch = nonEmpty > 1 && (first.includes('name') || first.includes('student'));
+    if (exactMatch || fuzzyMatch) { headerRowIdx = i; break; }
+  }
+  if (headerRowIdx === -1) headerRowIdx = 0;
+  console.log('[Attendance] header row', headerRowIdx, '→ data from row', headerRowIdx+1, '| header:', allRows[headerRowIdx]);
+
+  const headers  = allRows[headerRowIdx];
+  const dataRows = allRows.slice(headerRowIdx + 1);
+
+  // Detect month columns from header row
+  // Handles formats like:
+  //   "Overall Average January"  →  month=January
+  //   "attendance-jan"           →  month=jan
+  //   "Jan", "January"           →  month directly
+  const monthCols = {}; // colIdx → 'MM'
+  let totalColIdx = -1;
+  headers.forEach((h, i) => {
+    if (i === 0) return;
+    const hl = h.trim().toLowerCase();
+    const hlNoSpace = hl.replace(/\s+/g, '');
+    // Check for a pure total/average column (no month in the name)
+    if (['total','totalattendance','att','overallaverage','average','overall','totalavg',
+         'avgattendance','attendanceaverage','attendancetotal'].includes(hlNoSpace)) {
+      totalColIdx = i; return;
+    }
+    // Strip ALL known prefixes to isolate the month token:
+    //   "overall average january" → "january"
+    //   "attendance-jan"          → "jan"
+    //   "att_feb"                 → "feb"
+    //   "monthly attendance march"→ "march"
+    const stripped = hlNoSpace
+      .replace(/^overallaverage[-_]?/, '')   // "Overall Average January" → "january"
+      .replace(/^overall[-_]?/, '')           // "Overall January"         → "january"
+      .replace(/^attendance[-_]?/, '')        // "attendance-jan"          → "jan"
+      .replace(/^att[-_]?/, '')               // "att_feb"                 → "feb"
+      .replace(/^monthlyattendance[-_]?/, '') // "monthly attendance march"→ "march"
+      .replace(/^monthly[-_]?/, '')           // "monthly-apr"             → "apr"
+      .replace(/^average[-_]?/, '');          // "average may"             → "may"
+    // Also try last word of the original header (handles "Overall Average January")
+    const words = hl.split(/\s+/);
+    const lastWord = words[words.length - 1];
+    const mn = MONTH_MAP[stripped]
+            || MONTH_MAP[stripped.slice(0,3)]
+            || MONTH_MAP[lastWord]           // ← catches "Overall Average January"
+            || MONTH_MAP[lastWord.slice(0,3)]
+            || MONTH_MAP[hl]
+            || MONTH_MAP[hl.slice(0,3)];
+    if (mn) { monthCols[i] = mn; console.log('[Attendance] col', i, JSON.stringify(h), '→', mn); }
+    else { console.log('[Attendance] col', i, JSON.stringify(h), '→ not recognised as month or total'); }
+  });
+  const hasMonthlyCols = Object.keys(monthCols).length > 0;
+  const totalMap = {}, monthlyMap = {};
+  for (const row of dataRows) {
+    if (!row[0]) continue;
+    const name = normalizeName(row[0]);
+    const monthly = {};
+    if (hasMonthlyCols) {
+      for (const [idx, mn] of Object.entries(monthCols)) {
+        const v = parseFloat(row[idx]);
+        if (!isNaN(v)) monthly[mn] = Math.min(100, Math.max(0, v));
+      }
+    }
+    let total = null;
+    if (totalColIdx > -1) { total = parseFloat(row[totalColIdx]); if (isNaN(total)) total = null; }
+    else if (!hasMonthlyCols) { total = parseFloat(row[1]); if (isNaN(total)) total = null; }
+    else if (Object.keys(monthly).length) {
+      const vals = Object.values(monthly);
+      total = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
+    }
+    if (total !== null) totalMap[name] = Math.min(100, Math.max(0, total));
+    if (Object.keys(monthly).length) monthlyMap[name] = monthly;
+  }
+  attendanceMonthlyMap = monthlyMap;
+  console.log('[Attendance]', Object.keys(totalMap).length, 'entries,', Object.keys(monthlyMap).length, 'monthly');
+  return totalMap;
+}
+
+async function loadFeedback(url) {
+  // Priority 1: inline textarea text
+  const inlineRaw = document.getElementById('feedbackText')?.value?.trim();
+  if (inlineRaw) {
+    const map = {};
+    for (const line of inlineRaw.split('\n')) {
+      const t = line.trim(); if (!t) continue;
+      const sep = t.includes('|') ? '|' : ',';
+      const parts = t.split(sep).map(s => s.trim());
+      if (parts.length < 2 || !parts[0]) continue;
+      const name = normalizeName(parts[0]);
+      const numericVals = [];
+      for (let i = 1; i < parts.length; i++) {
+        const part = parts[i]; if (!part) continue;
+        // Handle month:value format e.g. "Jan:4.5" or "Feb=3.8"
+        const mm = part.match(/^([a-zA-Z]+)\s*[:=]\s*([\d.]+)$/);
+        if (mm && MONTH_MAP[mm[1].toLowerCase()]) { numericVals.push(parseFloat(mm[2])); continue; }
+        const v = parseFloat(part);
+        if (!isNaN(v)) numericVals.push(v);
+      }
+      if (!numericVals.length) continue;
+      const avg = numericVals.reduce((a,b)=>a+b,0) / numericVals.length;
+      if (!isNaN(avg)) map[name] = Math.min(5, Math.max(0, avg));
+    }
+    if (Object.keys(map).length) {
+      updateSheetStatus('fb', 'inline', 'Feedback');
+      console.log('[Feedback] Loaded', Object.keys(map).length, 'entries from inline text');
+      return map;
+    }
+  }
+  // Priority 2: uploaded CSV file
+  // Priority 3: Google Sheet URL
+  const text = feedbackCSVText || await fetchGoogleSheet(url);
+  updateSheetStatus('fb', text, 'Feedback');
+  if (!text) return {};
+  const allFbRows = parseCSV(text);
+  if (!allFbRows.length) return {};
+
+  // ── Auto-detect header row (same logic as attendance) ──
+  let fbHeaderRowIdx = -1;
+  for (let i = 0; i < Math.min(allFbRows.length, 5); i++) {
+    const row = allFbRows[i];
+    const first = (row[0] || '').toLowerCase().trim();
+    const nonEmpty = row.filter(c => c && c.toString().trim()).length;
+    const exactMatch = ['name','student','student name','students'].includes(first);
+    const fuzzyMatch = nonEmpty > 1 && (first.includes('name') || first.includes('student'));
+    if (exactMatch || fuzzyMatch) { fbHeaderRowIdx = i; break; }
+  }
+  if (fbHeaderRowIdx === -1) fbHeaderRowIdx = 0;
+  console.log('[Feedback] header row', fbHeaderRowIdx, '→ data from row', fbHeaderRowIdx+1, '| header:', allFbRows[fbHeaderRowIdx]);
+
+  const fbHeaders  = allFbRows[fbHeaderRowIdx];
+  const fbDataRows = allFbRows.slice(fbHeaderRowIdx + 1);
+  const map = {};
+
+  // Detect header types: feedback-jan, feedback - feb, feedfback -mar, feedback-q1, plain month names, or positional
+  const fbMonthCols = []; // { idx, month } for monthly tracking
+  const fbMonthColIdxs = []; // just indices, for averaging
+  let fbTotalColIdx = -1;
+  // Normalise a raw header: remove all spaces, collapse repeated letters (feedfback→feedback),
+  // strip known prefixes, then extract the month/quarter token.
+  function normFbHeader(raw) {
+    // lowercase, remove all whitespace
+    let s = raw.toLowerCase().replace(/\s+/g, '');
+    // Fix common OCR/typo doubles: feedfback, feeedback, etc. → feedback
+    s = s.replace(/fee+d+f?b+a+c+k/g, 'feedback').replace(/feedfback/g, 'feedback');
+    // Remove prefix: feedback, fb, att, attendance followed by separator chars
+    s = s.replace(/^(feedback|feedbk|fb|feed)[-_]*/,'').replace(/^(attendance|att)[-_]*/,'');
+    return s.trim();
+  }
+  fbHeaders.forEach((h, i) => {
+    if (i === 0) return;
+    const hl = h.trim().toLowerCase().replace(/\s+/g, ''); // spaces-stripped raw
+    const stripped = normFbHeader(h);
+    // Explicit total column (after normalisation)
+    if (['total','feedback','totalfeedback','score','avg','average','totalscore'].includes(stripped) ||
+        ['total','feedback','totalfeedback','score','avg','average'].includes(hl)) { fbTotalColIdx = i; return; }
+    // Month name match — try the stripped token first, then first 3 chars
+    const mn = MONTH_MAP[stripped] || MONTH_MAP[stripped.slice(0,3)];
+    if (mn) { fbMonthCols.push({ idx: i, month: mn }); fbMonthColIdxs.push(i); return; }
+    // Quarter match: q1-q4
+    if (/^q[1-4]$/.test(stripped)) { fbMonthCols.push({ idx: i, month: null }); fbMonthColIdxs.push(i); return; }
+    // Generic score columns
+    if (['internal','external','mentor','peer','score1','score2','s1','s2'].includes(stripped)) {
+      fbMonthColIdxs.push(i);
+    }
+  });
+  console.log('[Feedback] Headers detected — monthCols:', fbMonthCols, 'totalCol:', fbTotalColIdx, 'raw headers:', fbHeaders);
+
+  const hasStructuredCols = fbMonthColIdxs.length > 0 || fbTotalColIdx > -1;
+  const feedbackMonthlyMap = {}; // name → { '01': score, '02': score, ... }
+
+  for (const row of fbDataRows) {
+    if (!row[0]) continue;
+    const name = normalizeName(row[0].trim());
+    let score;
+    if (hasStructuredCols) {
+      if (fbTotalColIdx > -1) {
+        score = parseFloat(row[fbTotalColIdx]);
+      } else if (fbMonthColIdxs.length > 0) {
+        // Build per-month map and compute average
+        const monthly = feedbackMonthlyMap[name] || {};
+        fbMonthCols.forEach(({ idx, month }) => {
+          const v = parseFloat(row[idx]);
+          if (!isNaN(v) && month) monthly[month] = Math.min(5, Math.max(0, v));
+        });
+        feedbackMonthlyMap[name] = monthly;
+        // Average all available month columns
+        const vals = fbMonthColIdxs.map(idx => parseFloat(row[idx])).filter(v => !isNaN(v));
+        score = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : NaN;
+      }
+    } else {
+      // Fallback: positional — col1 and col2 as internal/external, or just col1
+      if (row.length >= 3) {
+        const internal = parseFloat(row[1]), external = parseFloat(row[2]);
+        score = (!isNaN(internal) && !isNaN(external)) ? (internal+external)/2 : (!isNaN(internal) ? internal : parseFloat(row[2]));
+      } else { score = parseFloat(row[1]); }
+    }
+    if (!isNaN(score)) {
+      // If duplicate name rows exist, average them
+      if (map[name] !== undefined) {
+        map[name] = Math.min(5, Math.max(0, (map[name] + score) / 2));
+      } else {
+        map[name] = Math.min(5, Math.max(0, score));
+      }
+    }
+  }
+  // Expose monthly feedback map globally for filter use
+  window._feedbackMonthlyMap = feedbackMonthlyMap;
+  console.log('[Feedback] Loaded', Object.keys(map).length, 'entries. Month cols:', fbMonthCols, 'Total col:', fbTotalColIdx, 'Sample:', Object.entries(map).slice(0,5));
+  return map;
+}
+
+// ══════════════════════════════════════════════
+// LEADERBOARD DATA
+// ══════════════════════════════════════════════
+function getLeaderboardData() {
+  const isF = !!(activeMonth || activeStart || activeEnd);
+
+  const rows = students.map(s => {
+    const data = allData[s.username];
+
+    // All-time values (always from unfiltered maps) — used for stable all-time rank
+    const attAllTime = findInMap(attendanceMap, s.name, s.username);
+    const fbAllTime  = findInMap(feedbackMap,   s.name, s.username);
+    const qualityScore  = (data && !data.loading && !data.error) ? (data.qualityScore  ?? null) : null;
+    const qualityCount  = (data && !data.loading && !data.error) ? (data.qualityCount  ?? null) : null;
+    const mergedNQCount = (data && !data.loading && !data.error) ? (data.mergedNQCount ?? null) : null;
+    const totalAllTime  = (data && !data.error && !data.loading && qualityScore !== null)
+      ? calcTotalScore(qualityScore, attAllTime, fbAllTime) : null;
+
+    // Filtered display values — what shows in cells and affects filtered rank
+    const att = isF ? getAttendanceForFilter(s.name, s.username) : attAllTime;
+    const fb  = isF ? getFeedbackForFilter(s.name, s.username)   : fbAllTime;
+    const fQ  = isF ? ((data && !data.loading && !data.error) ? getFilteredQPRScore(data) : null) : qualityScore;
+    const total = isF
+      ? ((fQ !== null || att !== null || fb !== null) ? calcTotalScore(fQ, att, fb) : null)
+      : totalAllTime;
+
+    return { s, data, att, fb, qualityScore, qualityCount, mergedNQCount, total, totalAllTime };
+  });
+
+  // ── TRUE RANK: always by all-time Total Score ──
+  let ri = 0;
+  [...rows]
+    .sort((a, b) => (b.totalAllTime ?? -1) - (a.totalAllTime ?? -1))
+    .forEach(r => { r.trueRank = r.totalAllTime !== null ? ++ri : null; });
+
+  // ── DISPLAY SORT ──
+  return rows.sort((a, b) => {
+    let aVal, bVal;
+    if      (sortCol === 'qualityPR')   { aVal = a.qualityScore; bVal = b.qualityScore; }
+    else if (sortCol === 'totalScore')  { aVal = a.total;        bVal = b.total; }
+    else if (sortCol === 'attendance')  { aVal = a.att;          bVal = b.att; }
+    else if (sortCol === 'feedback')    { aVal = a.fb;           bVal = b.fb; }
+    else if (sortCol === 'totalPRs')    { aVal = a.data?.total;  bVal = b.data?.total; }
+    else if (sortCol === 'openPRs')     { aVal = a.data?.open;   bVal = b.data?.open; }
+    else if (sortCol === 'mergedPRs')   { aVal = a.data?.mergedNQCount; bVal = b.data?.mergedNQCount; }
+    else { aVal = a.total; bVal = b.total; }
+    if (aVal === null || aVal === undefined) return 1;
+    if (bVal === null || bVal === undefined) return -1;
+    return (aVal - bVal) * sortDir;
+  });
+}
+
+function getFilteredPRs(prs) {
+  if (!prs) return [];
+  if (!activeMonth && !activeStart && !activeEnd) return prs;
+  const localDate = d => d ? new Date(d).toLocaleDateString('en-CA') : null;
+  return prs.filter(pr => {
+    const d = localDate(pr.created_at);
+    if (!d) return false;
+    if (activeStart && d < activeStart) return false;
+    if (activeEnd && d > activeEnd) return false;
+    if (activeMonth && !d.startsWith(activeMonth)) return false;
+    return true;
+  });
+}
+
+// ══════════════════════════════════════════════
+// RENDER PODIUM
+// ══════════════════════════════════════════════
+function renderPodium() {
+  // Always top-3 by Total Score (trueRank), never affected by display sort column
+  const lb = getLeaderboardData();
+  const completed = lb.filter(r => r.trueRank !== null).sort((a, b) => a.trueRank - b.trueRank);
+  const podiumEl = document.getElementById('podium');
+  const section = document.getElementById('podiumSection');
+  if (completed.length < 1) { section.style.display='none'; return; }
+  section.style.display = 'block';
+
+  const top3 = completed.slice(0, 3);
+  const order = top3.length>=3 ? [top3[1],top3[0],top3[2]] : top3.length===2 ? [top3[1],top3[0]] : [top3[0]];
+  const realIdxMap = top3.length>=3 ? [1,0,2] : top3.length===2 ? [1,0] : [0];
+  const stillLoading = lb.filter(x => x.data?.loading).length;
+
+  podiumEl.innerHTML = order.map((r, i) => {
+    if (!r) return '';
+    const realI = realIdxMap[i];
+    const medal = ['🥇','🥈','🥉'][realI];
+    const cls = ['p-gold','p-silver','p-bronze'][realI];
+    const avatarUrl = `https://github.com/${r.s.username}.png?size=80`;
+    const fbDisplay  = r.fb  != null ? `${r.fb.toFixed(1)}/5` : 'N/A';
+    const attDisplay = r.att != null ? `${typeof r.att === 'number' ? r.att.toFixed(1).replace(/\.0$/,'') : r.att}%` : 'N/A';
+    const ring = realI===0 ? '<div class="p-gold-ring"></div>' : '';
+    const loadNote = (realI===0 && stillLoading>0) ? `<div class="p-loading-note">⟳ ${stillLoading} still loading…</div>` : '';
+    const avSize = realI===0 ? 80 : 64;
+    return `<div class="p-card ${cls}" onclick="openModal('${r.s.username}')">
+      ${ring}
+      <div class="p-medal">${medal}</div>
+      <img class="p-avatar" width="${avSize}" height="${avSize}" src="${avatarUrl}" alt="${r.s.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><rect width=%2240%22 height=%2240%22 rx=%2220%22 fill=%22%23222%22/><text x=%2250%%22 y=%2257%%22 text-anchor=%22middle%22 fill=%22%23888%22 font-size=%2218%22 font-family=%22sans-serif%22>${r.s.name.charAt(0).toUpperCase()}</text></svg>'">
+      <div class="p-name">${r.s.name}</div>
+      <div class="p-handle">@${r.s.username}</div>
+      <div class="p-score-lbl">Total Score</div>
+      <div class="p-score">${r.total ?? r.totalAllTime ?? '—'}</div>
+      <div class="p-sub">QPR: ${r.qualityScore ?? '—'} · ⭐${r.qualityCount ?? 0} quality · Att: ${attDisplay} · FB: ${fbDisplay}</div>
+      ${loadNote}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER TABLE
+// ══════════════════════════════════════════════
+const COL_DEFS = [
+  { key:'rank',       label:'#',          num:false },
+  { key:'name',       label:'Student',    num:false },
+  { key:'github',     label:'GitHub',     num:false },
+  { key:'qualityPR',  label:'Quality PR', num:true  },
+  { key:'mergedPRs',  label:'Merged',     num:true  },
+  { key:'openPRs',    label:'Raised',     num:true  },
+  { key:'attendance', label:'Attendance', num:true  },
+  { key:'feedback',   label:'Feedback',   num:true  },
+  { key:'totalScore', label:'Total Score',num:true  },
+  { key:'totalPRs',   label:'Total PRs',  num:true  },
+  { key:'lastPR',     label:'Last PR',    num:false },
+  { key:'status',     label:'Status',     num:false },
+  { key:'email',      label:'Email',      num:false },
+];
+
+function renderTableHead() {
+  const cols = COL_DEFS.filter(c => colVisibility[c.key]);
+  document.getElementById('tableHead').innerHTML = `<tr>${cols.map(c =>
+    `<th class="${c.num?'num':''} ${sortCol===c.key?'act':''}" onclick="setSort('${c.key}')">${c.label}${sortCol===c.key?(sortDir===-1?' ↓':' ↑'):''}</th>`
+  ).join('')}</tr>`;
+}
+
+function renderTable() {
+  renderTableHead();
+  const lb = getLeaderboardData();
+  const cols = COL_DEFS.filter(c => colVisibility[c.key]);
+  const tbody = document.getElementById('tableBody');
+
+  if (!students.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length}"><div class="empty-state"><div class="empty-icon">🎓</div><div class="empty-title">No students loaded</div><div class="empty-sub">Click "⚙ Configure" to add students</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = lb.map(row => {
+    const { s, data, att, fb, qualityScore, total } = row;
+    // trueRank is always by Total Score regardless of current display sort
+    const rank = row.trueRank;
+    const rankDisplay = rank===null ? '<span style="color:var(--faint)">…</span>' : rank<=3 ? ['🥇','🥈','🥉'][rank-1] : `#${rank}`;
+    const isLoading = data?.loading;
+    const isError = data?.error;
+
+    if (!data) {
+      return `<tr class="loading-row"><td colspan="${cols.length}">
+        <div style="display:flex;align-items:center;gap:10px;padding:2px 4px;">
+          <svg width="13" height="13" viewBox="0 0 13 13" style="flex-shrink:0;animation:spin .9s linear infinite;opacity:.5"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="var(--indigo2,#818cf8)" stroke-width="2"/><path d="M6.5 1.5 A5 5 0 0 1 11.5 6.5" fill="none" stroke="var(--indigo2,#818cf8)" stroke-width="2" stroke-linecap="round"/></svg>
+          <span style="font-size:11px;font-family:var(--mono);color:var(--muted);">${s.name}</span>
+          <span style="font-size:10px;font-family:var(--mono);color:var(--faint);">queued…</span>
+          <span class="shimmer" style="flex:1;max-width:200px;height:8px;border-radius:4px;"></span>
+        </div>
+      </td></tr>`;
+    }
+
+    if (isLoading) {
+      return `<tr class="loading-row"><td colspan="${cols.length}">
+        <div style="display:flex;align-items:center;gap:10px;padding:2px 4px;">
+          <svg width="13" height="13" viewBox="0 0 13 13" style="flex-shrink:0;animation:spin .9s linear infinite;"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="rgba(99,102,241,0.2)" stroke-width="2"/><path d="M6.5 1.5 A5 5 0 0 1 11.5 6.5" fill="none" stroke="var(--indigo2,#818cf8)" stroke-width="2" stroke-linecap="round"/></svg>
+          <span style="font-size:11px;font-family:var(--mono);color:var(--text);font-weight:500;">${s.name}</span>
+          <span style="font-size:10px;font-family:var(--mono);color:var(--muted);">${isLoading}</span>
+          <span class="shimmer" style="flex:1;max-width:280px;height:8px;border-radius:4px;"></span>
+        </div>
+      </td></tr>`;
+    }
+
+    return `<tr onclick="openModal('${s.username}')">` + cols.map(c => {
+      switch(c.key) {
+        case 'rank':
+          return `<td class="rk-cell"><span class="${rank!==null&&rank<=3?'rk-top':''}">${rankDisplay}</span></td>`;
+        case 'name':
+          return `<td class="name-cell">${s.name}</td>`;
+        case 'github':
+          return `<td><a class="gh-link" href="${s.profileUrl}" target="_blank" onclick="event.stopPropagation()">@${s.username}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8.5L8.5 3.5M5 3.5h3.5V7"/></svg></a></td>`;
+        case 'qualityPR': {
+          if (isLoading) return `<td class="num"><span class="shimmer" style="width:70px"></span></td>`;
+          if (isError) return `<td class="num" style="font-size:10px;font-family:var(--mono);color:var(--rose2);">Err</td>`;
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          const dQ   = isF ? getFilteredQPRScore(data) : qualityScore;
+          const dQCt = isF ? getFilteredQPRCount(data) : (row.qualityCount??0);
+          if (dQ===null||dQ===undefined) return `<td class="num"><span style="color:var(--faint)">—</span></td>`;
+          return `<td class="num" style="padding-right:6px;">
+            <div class="sbar-wrap" style="justify-content:flex-end;gap:6px;">
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <div class="sbar" style="max-width:45px;"><div class="sbar-fill" style="width:${dQ}%;background:${qColor(dQ)};"></div></div>
+                  <span class="snum" style="color:${qColor(dQ)}">${dQ}</span>
+                </div>
+                <div style="font-size:9px;font-family:var(--mono);color:var(--amber2);">⭐ ${dQCt} quality PR${dQCt!==1?'s':''}</div>
+              </div>
+            </div>
+          </td>`;
+        }
+        case 'attendance': {
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          const dAtt = isF ? getAttendanceForFilter(s.name, s.username) : att;
+          if (dAtt===null||dAtt===undefined) return `<td class="num" style="color:var(--faint)">—</td>`;
+          return `<td class="num" style="color:${dAtt>=80?'var(--emerald2)':dAtt>=60?'var(--amber2)':'var(--rose2)'}">${typeof dAtt==='number'?dAtt.toFixed(dAtt%1===0?0:1):dAtt}%</td>`;
+        }
+        case 'feedback': {
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          const dFb = isF ? getFeedbackForFilter(s.name, s.username) : fb;
+          if (dFb===null||dFb===undefined) return `<td class="num" style="color:var(--faint)">—</td>`;
+          return `<td class="num" style="color:var(--violet2)">${dFb.toFixed(1)}/5</td>`;
+        }
+        case 'totalScore': {
+          if (isLoading) return `<td class="num"><span class="shimmer" style="width:36px"></span></td>`;
+          if (isError) return `<td class="num" style="font-size:10px;font-family:var(--mono);color:var(--rose2);">${(data.error||'').slice(0,28)}</td>`;
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          if (!isF) {
+            if (total===null) return `<td class="num" style="color:var(--faint)">—</td>`;
+            return `<td class="num" style="color:var(--cyan2);font-size:14px;font-weight:800;">${total}</td>`;
+          }
+          // Filtered: recalculate from period-specific values
+          const fQ  = (data && !data.error && !data.loading) ? getFilteredQPRScore(data) : null;
+          const fA  = getAttendanceForFilter(s.name, s.username);
+          const fFb = getFeedbackForFilter(s.name, s.username);
+          // If ALL three are null (no data at all for this period), show —
+          if (fQ===null && fA===null && fFb===null) return `<td class="num" style="color:var(--faint)">—</td>`;
+          const dTotal = calcTotalScore(fQ, fA, fFb);
+          return `<td class="num" style="color:var(--cyan2);font-size:14px;font-weight:800;">${dTotal}</td>`;
+        }
+        case 'totalPRs': {
+          if (isLoading) return `<td class="num"><span class="shimmer" style="width:28px"></span></td>`;
+          if (isError||data.total===undefined) return `<td class="num" style="color:var(--faint)">—</td>`;
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          const fc0 = isF ? getFilteredCounts(data) : null;
+          return `<td class="num"><span class="pr-pip pr-total">${fc0 ? fc0.total : (data.total??0)}</span></td>`;
+        }
+        case 'mergedPRs': {
+          if (isLoading) return `<td class="num"><span class="shimmer" style="width:28px"></span></td>`;
+          if (isError||data.mergedNQCount===undefined) return `<td class="num" style="color:var(--faint)">—</td>`;
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          const fc1 = isF ? getFilteredCounts(data) : null;
+          return `<td class="num"><span class="pr-pip pr-merged">${fc1 ? fc1.merged : (data.mergedNQCount??0)}</span></td>`;
+        }
+        case 'openPRs': {
+          if (isLoading) return `<td class="num"><span class="shimmer" style="width:28px"></span></td>`;
+          if (isError||data.open===undefined) return `<td class="num" style="color:var(--faint)">—</td>`;
+          const isF = !!(activeMonth||activeStart||activeEnd);
+          const fc2 = isF ? getFilteredCounts(data) : null;
+          return `<td class="num"><span class="pr-pip pr-open">${fc2 ? fc2.open : (data.open??0)}</span></td>`;
+        }
+        case 'lastPR':
+          if (isLoading||isError) return `<td style="color:var(--faint);font-size:11px;font-family:var(--mono)">—</td>`;
+          return `<td style="font-size:11px;font-family:var(--mono);color:var(--muted)">${fmtDate(data?.lastCreatedAt)}</td>`;
+        case 'status':
+          if (!data||data.loading) return `<td><span class="badge b-gray">Loading…</span></td>`;
+          if (isError) return `<td><span class="badge b-rose">Error</span></td>`;
+          if (data.todayPRs>0) return `<td><span class="badge b-green">Active Today</span></td>`;
+          if (data.open>0) return `<td><span class="badge b-amber">Has Open PRs</span></td>`;
+          if (data.total===0) return `<td><span class="badge b-gray">No PRs</span></td>`;
+          return `<td><span class="badge b-gray">Inactive</span></td>`;
+        case 'email':
+          if (isLoading) return `<td><span class="shimmer" style="width:120px"></span></td>`;
+          if (!data?.email) return `<td style="font-size:11px;font-family:var(--mono);color:var(--faint)">—</td>`;
+          return `<td><span class="email-cell" onclick="event.stopPropagation();copyEmail('${data.email}')" title="Click to copy">${data.email}</span></td>`;
+        default: return '<td>—</td>';
+      }
+    }).join('') + '</tr>';
+  }).join('');
+}
+
+function updateStats() {
+  const lb = getLeaderboardData().filter(r => r.data && !r.data.error && !r.data.loading);
+  document.getElementById('s-students').textContent = students.length || '—';
+  if (!lb.length) return;
+  const totals = lb.map(r => r.total).filter(v => v!==null);
+  const qualities = lb.map(r => r.qualityScore).filter(v => v!==null);
+  const totalPRs = lb.reduce((s,r) => s+(r.data?.total||0), 0);
+  const activeToday = lb.filter(r => r.data?.todayPRs>0).length;
+  document.getElementById('s-avgscore').textContent   = totals.length    ? Math.round(totals.reduce((a,b)=>a+b,0)/totals.length) : '—';
+  document.getElementById('s-avgquality').textContent = qualities.length ? Math.round(qualities.reduce((a,b)=>a+b,0)/qualities.length) : '—';
+  document.getElementById('s-totalprs').textContent   = totalPRs || '—';
+  document.getElementById('s-today').textContent      = activeToday || '—';
+  document.getElementById('s-topscore').textContent   = totals.length ? Math.max(...totals) : '—';
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal(username) {
+  const s = students.find(s => s.username===username);
+  if (!s) return;
+  const data = allData[username];
+  const att = findInMap(attendanceMap, s.name, s.username);
+  const fb = findInMap(feedbackMap, s.name, s.username);
+  const q = data?.qualityScore ?? null;
+  const total = (data && !data.error && q!==null) ? calcTotalScore(q, att, fb) : null;
+
+  document.getElementById('modalAvatar').src = `https://github.com/${s.username}.png?size=100`;
+  document.getElementById('modalName').textContent = s.name;
+
+  const scoreCards = [
+    { label:'Total Score',    val: total ?? '—',                         color: 'var(--cyan2)' },
+    { label:'QPR Score',      val: q ?? '—',                             color: qColor(q||0) },
+    { label:'⭐ Quality PRs', val: data?.qualityCount ?? '—',            color: 'var(--amber2)' },
+    { label:'Merged (rest)',  val: data?.mergedNQCount ?? '—',           color: 'var(--violet2)' },
+    { label:'Attendance',     val: att!=null ? (typeof att==='number' ? att.toFixed(att%1===0?0:1)+'%' : att+'%') : '—',  color: att!=null ? (att>=80?'var(--emerald2)':att>=60?'var(--amber2)':'var(--rose2)') : 'var(--muted)' },
+    { label:'Feedback',       val: fb!=null  ? fb.toFixed(1)+'/5' : '—',                                                    color: fb!=null  ? 'var(--violet2)' : 'var(--muted)' },
+  ];
+  document.getElementById('modalScoreCards').innerHTML = scoreCards.map(c =>
+    `<div class="sc-card"><div class="sc-card-lbl">${c.label}</div><div class="sc-card-val" style="color:${c.color}">${c.val}</div></div>`
+  ).join('');
+
+  // Show email under name in modal if available
+  const emailLine = data?.email
+    ? `<span class="email-cell" onclick="copyEmail('${data.email}')" title="Click to copy" style="margin-top:5px;display:inline-block;">✉ ${data.email}</span>`
+    : `<span style="font-size:10px;font-family:var(--mono);color:var(--faint);">✉ Email not public</span>`;
+  document.getElementById('modalSub').innerHTML =
+    `@${s.username} · ${data?.total ?? 0} PRs · ${fmtDate(data?.lastCreatedAt)}<br>${emailLine}`;
+
+  // PR stats row — full breakdown
+  document.getElementById('modalPRStats').innerHTML = [
+    { label:'Total PRs',    val: data?.total          ?? 0, color: 'var(--cyan2)' },
+    { label:'⭐ Quality',   val: data?.qualityCount   ?? 0, color: 'var(--amber2)' },
+    { label:'Merged',       val: data?.mergedNQCount  ?? 0, color: 'var(--violet2)' },
+    { label:'Raised',       val: data?.open           ?? 0, color: 'var(--emerald2)' },
+    { label:'Closed',       val: data?.closed         ?? 0, color: 'var(--rose2)' },
+  ].map(c =>
+    `<div class="pr-stat"><div class="pr-stat-lbl">${c.label}</div><div class="pr-stat-val" style="color:${c.color}">${c.val}</div></div>`
+  ).join('');
+
+  // Sort: quality first → merged → raised → closed, then slice top 10
+  const prs = [...(data?.prs || [])].sort((a, b) => {
+    const order = p => p.isQuality ? 0 : p.merged_at ? 1 : p.state==='open' ? 2 : 3;
+    return order(a) - order(b);
+  }).slice(0, 10);
+  if (!prs.length) {
+    document.getElementById('modalPRList').innerHTML = '<div style="font-size:12px;color:var(--faint);font-family:var(--mono);">No PR data available</div>';
+  } else {
+    document.getElementById('modalPRList').innerHTML = prs.map(pr => {
+      const qs = pr.qualityScore ?? 0;
+      const isQ = pr.isQuality;
+      const stBadge = isQ
+        ? `<span class="qb" style="background:rgba(245,158,11,0.18);color:var(--amber2);border:1px solid rgba(245,158,11,0.25);">⭐ Quality</span>`
+        : pr.merged_at
+          ? `<span class="qb" style="background:rgba(129,140,248,0.1);color:var(--violet2)">Merged</span>`
+          : pr.state==='open'
+            ? `<span class="qb" style="background:rgba(16,185,129,0.1);color:var(--emerald2)">Raised</span>`
+            : `<span class="qb" style="background:rgba(244,63,94,0.1);color:var(--rose2)">Closed</span>`;
+      return `<div class="pr-row${isQ?' is-quality':''}">
+        <div class="pr-tc">
+          <a href="${pr.html_url}" target="_blank" class="pr-title-txt gh-link" style="font-size:12px;">${pr.title||'Untitled'}</a>
+          <span class="pr-meta">${fmtDate(pr.created_at)} · ${pr.comments||0} comments${isQ && pr.qualityReasons?.length
+            ? ' · <span style="color:var(--amber2)">why quality: </span>' + pr.qualityReasons.map(r => `<span style="display:inline-block;background:rgba(245,158,11,0.12);color:var(--amber2);border:1px solid rgba(245,158,11,0.2);border-radius:4px;padding:1px 6px;font-size:9px;margin-left:3px;">${r}</span>`).join('')
+            : ''}</span>
+        </div>
+        ${stBadge}
+        <span class="${qbClass(qs)}">${qs}</span>
+        <div class="pr-qbar"><div class="pr-qfill" style="width:${qs}%;background:${qColor(qs)}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Score formula
+  if (total !== null) {
+    const breakdown = document.createElement('div');
+    breakdown.className = 'msec modal-breakdown';
+    breakdown.innerHTML = `<div class="msec-title">Score Formula</div>
+      <div style="font-size:11px;font-family:var(--mono);color:var(--muted);line-height:2.2;">
+        Quality PR Score: <span style="color:${qColor(q||0)}">${q}</span> (avg of top-${data?.qualityCount??0} <span style="color:var(--amber2)">⭐ quality</span> merged PRs) × 0.50 = <span style="color:var(--text)">${((q||0)*0.50).toFixed(1)}</span><br>
+        Breakdown: <span style="color:var(--amber2)">⭐ ${data?.qualityCount??0} quality</span> · <span style="color:var(--violet2)">⬡ ${data?.mergedNQCount??0} merged</span> · <span style="color:var(--emerald2)">↑ ${data?.open??0} raised</span> · <span style="color:var(--rose2)">${data?.closed??0} closed (excluded)</span><br>
+        Attendance: ${att??0}% × 0.25 = <span style="color:var(--text)">${((att||0)*0.25).toFixed(1)}</span><br>
+        Feedback: (${fb??0}/5) × 100 × 0.25 = <span style="color:var(--text)">${(((fb||0)/5)*100*0.25).toFixed(1)}</span><br>
+        <span style="color:var(--cyan2);font-weight:700;font-size:13px;">Total = ${total}</span>
+      </div>`;
+    document.getElementById('modalPRList').parentElement.parentElement.appendChild(breakdown);
+  }
+
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal(e) {
+  if (e.target===document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  document.querySelectorAll('.modal-breakdown').forEach(el => el.remove());
+}
+
+// ══════════════════════════════════════════════
+// FETCH ALL
+// ══════════════════════════════════════════════
+function stopFetch() {
+  fetchAborted = true;
+  const stopBtn = document.getElementById('stopBtn');
+  if (stopBtn) { stopBtn.disabled = true; stopBtn.textContent = '⏹ Stopping…'; }
+  const overlayStop = document.getElementById('overlayStopBtn');
+  if (overlayStop) { overlayStop.disabled = true; overlayStop.textContent = '⏹ Stopping…'; }
+  const overlaySub = document.getElementById('overlaySub');
+  if (overlaySub) overlaySub.textContent = 'Waiting for in-flight requests to finish…';
+}
+
+async function fetchAll() {
+  if (!students.length) return;
+  fetchAborted = false;
+
+  const btn = document.getElementById('refreshBtn');
+  const stopBtn = document.getElementById('stopBtn');
+
+  btn.disabled = true; btn.textContent = '⟳ Fetching…';
+  if (stopBtn) { stopBtn.style.display = 'inline-flex'; stopBtn.disabled = false; stopBtn.textContent = '⏹ Stop'; }
+  document.getElementById('liveDot').className = 'live-dot loading';
+  allData = {};
+  renderTable(); renderPodium();
+  document.getElementById('controlsRow').style.display = 'none';
+
+  let done = 0;
+  const total = students.length;
+
+  const BATCH = 3;
+  for (let i = 0; i < students.length; i += BATCH) {
+    if (fetchAborted) break;
+    const batch = students.slice(i, i + BATCH);
+    batch.forEach(s => { if (!allData[s.username]) allData[s.username] = { loading: 'Starting…' }; });
+    renderTable();
+    await Promise.all(batch.map(async s => {
+      if (fetchAborted) { allData[s.username] = { error: 'Stopped' }; return; }
+      const data = await fetchStudent(s, msg => {
+        allData[s.username] = { loading: msg };
+        document.getElementById('botLabel').textContent = `Fetching… ${done}/${total} — ${s.name}: ${msg}`;
+        renderTable();
+      });
+      allData[s.username] = data;
+      done++;
+      document.getElementById('botLabel').textContent = fetchAborted
+        ? `Stopped at ${done}/${total}`
+        : `Fetching… ${done}/${total} done`;
+      document.getElementById('progFill').style.width = Math.round(done/total*100)+'%';
+      renderTable(); updateStats(); renderPodium();
+    }));
+    if (!fetchAborted && i + BATCH < students.length) await sleep(400);
+  }
+
+  buildMonthFilters(); renderTable(); updateStats(); renderPodium();
+  const stopped = fetchAborted;
+  fetchAborted = false;
+  document.getElementById('tableMeta').textContent = `${students.length} students · ${stopped ? 'stopped' : 'refreshed'} ${new Date().toLocaleTimeString()}`;
+  document.getElementById('liveDot').className = 'live-dot' + (stopped ? ' error' : '');
+  document.getElementById('botLabel').textContent = stopped
+    ? `⏹ Stopped · ${done}/${total} fetched · ${new Date().toLocaleTimeString()}`
+    : `Live · Updated ${new Date().toLocaleTimeString()}`;
+  document.getElementById('controlsRow').style.display = 'flex';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
+  if (stopBtn) { stopBtn.style.display = 'none'; }
+  if (!stopped) startCountdown();
+}
+
+async function loadSheetsOnly() {
+  const attUrl = document.getElementById('attendanceUrl').value.trim();
+  const fbUrl  = document.getElementById('feedbackUrl').value.trim();
+  attendanceMap = await loadAttendance(attUrl);
+  feedbackMap   = await loadFeedback(fbUrl);
+  renderTable(); updateStats(); renderPodium();
+  document.getElementById('botLabel').textContent = 'Sheets refreshed · ' + new Date().toLocaleTimeString();
+}
+
+// ══════════════════════════════════════════════
+// CONTROLS
+// ══════════════════════════════════════════════
+function toggleSettings() {
+  settingsOpen = !settingsOpen;
+  document.getElementById('settingsPanel').style.display = settingsOpen ? 'block' : 'none';
+  document.getElementById('settingsBtn').textContent = settingsOpen ? '✕ Close' : '⚙ Configure';
+}
+function toggleColPanel() {
+  colPanelOpen = !colPanelOpen;
+  document.getElementById('colPanel').style.display = colPanelOpen ? 'block' : 'none';
+  renderColToggles();
+}
+function renderColToggles() {
+  document.getElementById('colToggles').innerHTML = COL_DEFS.map(c =>
+    `<button class="ctog ${colVisibility[c.key]?'on':''}" onclick="toggleCol('${c.key}')">${c.label}</button>`
+  ).join('');
+}
+function toggleCol(key) {
+  colVisibility[key] = !colVisibility[key];
+  renderColToggles();
+  renderTable();
+}
+function setSort(col) {
+  if (sortCol===col) sortDir *= -1;
+  else { sortCol = col; sortDir = -1; }
+  renderTable(); renderPodium();
+}
+
+async function loadAndFetch() {
+  document.getElementById('settingsError').textContent = '';
+  token = document.getElementById('ghToken').value.trim();
+  const raw = document.getElementById('studentInput').value;
+  const parsed = parseStudents(raw);
+  if (!parsed.length) {
+    document.getElementById('settingsError').textContent = 'Could not parse. Format: Name | https://github.com/username';
+    return;
+  }
+  students = parsed;
+  attendanceMonthlyMap = {};
+  const attUrl = document.getElementById('attendanceUrl').value.trim();
+  const fbUrl  = document.getElementById('feedbackUrl').value.trim();
+  attendanceMap = await loadAttendance(attUrl);
+  feedbackMap   = await loadFeedback(fbUrl);
+  toggleSettings();
+  await fetchAll();
+}
+
+// ══════════════════════════════════════════════
+// FILTERS
+// ══════════════════════════════════════════════
+function updateFilterBanner() {
+  const banner = document.getElementById('filterBanner');
+  if (!banner) return;
+  const isF = !!(activeMonth || activeStart || activeEnd);
+  if (!isF) { banner.style.display = 'none'; return; }
+  let label = '';
+  if (activeMonth) {
+    const [y, mo] = activeMonth.split('-');
+    label = new Date(y, mo-1).toLocaleString('default', {month:'long'}) + ' ' + y;
+  } else {
+    label = (activeStart || '?') + ' → ' + (activeEnd || 'now');
+  }
+  banner.style.display = 'flex';
+  banner.innerHTML = `<span>🔍 Showing data for: <strong style="color:white;">${label}</strong> &nbsp;·&nbsp; QPRs filtered by merge date · Attendance &amp; Feedback for this period &nbsp;·&nbsp; <span style="color:var(--faint)">— means no data for this period</span></span><button onclick="clearFilters()" style="margin-left:auto;background:rgba(255,255,255,0.06);border:1px solid var(--b2);border-radius:6px;color:var(--muted);cursor:pointer;font-size:11px;padding:3px 10px;font-family:var(--mono);">✕ Clear</button>`;
+}
+
+function buildMonthFilters() {
+  const months = new Set();
+  const localDate = d => d ? new Date(d).toLocaleDateString('en-CA') : null;
+  Object.values(allData).forEach(d => {
+    if (d.prs) d.prs.forEach(pr => { const ld = localDate(pr.created_at); if (ld) months.add(ld.slice(0,7)); });
+  });
+  document.getElementById('monthFilters').innerHTML = [...months].sort().reverse().map(m => {
+    const [y, mo] = m.split('-');
+    const lbl = new Date(y, mo-1).toLocaleString('default',{month:'short'})+' '+y;
+    return `<button class="f-btn ${activeMonth===m?'active':''}" onclick="setMonthFilter('${m}')">${lbl}</button>`;
+  }).join('');
+}
+function setMonthFilter(m) {
+  activeMonth = activeMonth===m ? null : m;
+  activeStart = null; activeEnd = null;
+  document.getElementById('dateFrom').value = '';
+  document.getElementById('dateTo').value = '';
+  buildMonthFilters(); updateFilterBanner(); renderTable();
+}
+// Auto-apply when either date input changes (no Apply button needed)
+function autoApplyDateFilter() {
+  const from = document.getElementById('dateFrom').value || null;
+  const to   = document.getElementById('dateTo').value   || null;
+  if (!from && !to) return; // nothing set yet
+  activeStart = from; activeEnd = to; activeMonth = null;
+  buildMonthFilters(); updateFilterBanner(); renderTable();
+}
+function applyDateFilter() {
+  activeStart = document.getElementById('dateFrom').value || null;
+  activeEnd   = document.getElementById('dateTo').value   || null;
+  activeMonth = null; buildMonthFilters(); updateFilterBanner(); renderTable();
+}
+function clearFilters() {
+  activeMonth = null; activeStart = null; activeEnd = null;
+  document.getElementById('dateFrom').value = '';
+  document.getElementById('dateTo').value = '';
+  buildMonthFilters(); updateFilterBanner(); renderTable();
+}
+
+// ══════════════════════════════════════════════
+// COPY EMAIL
+// ══════════════════════════════════════════════
+function copyEmail(email) {
+  navigator.clipboard.writeText(email).then(() => showToast('✓ Copied: ' + email)).catch(() => showToast(email));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ══════════════════════════════════════════════
+// DOWNLOAD CSV
+// ══════════════════════════════════════════════
+function downloadCSV() {
+  const lb = getLeaderboardData();
+  if (!lb.length) { alert('No data to download'); return; }
+  const headers = ['Rank','Student Name','Email','GitHub','Quality PR','Attendance (%)','Feedback (/5)','Total Score','Total PRs','Merged PRs','Open PRs','Closed PRs','Last PR','Status'];
+  const rows = lb.map(row => {
+    const { s, data, att, fb, qualityScore, total } = row;
+    const rank = row.trueRank ?? '';
+    const status = !data||data.loading?'Loading':data.error?'Error':data.todayPRs>0?'Active Today':data.open>0?'Has Open PRs':data.total===0?'No PRs':'Inactive';
+    return [rank, s.name, data?.email??'', s.profileUrl, qualityScore??'', att??'', fb??'', total??'', data?.total??'', data?.merged??'', data?.open??'', data?.closed??'', data?.lastCreatedAt?fmtDate(data.lastCreatedAt):'', status];
+  });
+  const csv = [headers,...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download = `leaderboard-${new Date().toISOString().slice(0,10)}.csv`;
+  a.style.display = 'none';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+// ══════════════════════════════════════════════
+// AUTO REFRESH
+// ══════════════════════════════════════════════
+function startCountdown() {
+  if (autoTimer) clearInterval(autoTimer);
+  if (tickTimer) clearInterval(tickTimer);
+  cd = 1800;
+  autoTimer = setInterval(fetchAll, 1800000);
+  tickTimer = setInterval(() => {
+    cd--;
+    if (cd<0) cd=1800;
+    document.getElementById('progFill').style.width = Math.round(((1800-cd)/1800)*100)+'%';
+    const m = Math.floor(cd/60), sec = (cd%60).toString().padStart(2,'0');
+    document.getElementById('cdown').textContent = `Auto-refresh in ${m}:${sec}`;
+  }, 1000);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+renderTableHead();
+renderColToggles();
+</script>
+
+</body>
+</html>
